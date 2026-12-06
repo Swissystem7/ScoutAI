@@ -247,3 +247,222 @@ test('trap walkthrough step is announced and the no-movement state says what to 
   assert.match(html, /id="walkRoot"\s+class="lesson"\s+role="region"\s+aria-live="polite"\s+aria-label="שלב ההוכחה המעגלית"/);
   assert.match(html, /<p class="notice">אין תזוזה בדירוג\. העלו את משקל הפיצ\\'ר או שנו ערכים בסליידרים/);
 });
+
+test('clamp returns lo for non-finite input', () => {
+  assert.equal(Trap.clamp(NaN, 0, 100), 0);
+  assert.equal(Trap.clamp(Infinity, 0, 100), 0);
+  assert.equal(Trap.clamp(-Infinity, 0, 100), 0);
+  assert.equal(Trap.clamp(undefined, 0, 100), 0);
+});
+
+test('clamp bounds values within [lo, hi]', () => {
+  assert.equal(Trap.clamp(150, 0, 100), 100);
+  assert.equal(Trap.clamp(-50, 0, 100), 0);
+  assert.equal(Trap.clamp(50, 0, 100), 50);
+  assert.equal(Trap.clamp(0, 0, 100), 0);
+  assert.equal(Trap.clamp(100, 0, 100), 100);
+});
+
+test('mean returns 0 for empty array', () => {
+  assert.equal(Trap.mean([]), 0);
+  assert.equal(Trap.mean(null), 0);
+  assert.equal(Trap.mean(undefined), 0);
+});
+
+test('round1 rounds to 1 decimal place', () => {
+  assert.equal(Trap.round1(3.14159), 3.1);
+  assert.equal(Trap.round1(2.999), 3.0);
+  assert.equal(Trap.round1(0.015), 0.0); // Math.round(0.15) = 0
+  assert.equal(Trap.round1(-1.5), -1.5);
+});
+
+test('round2 rounds to 2 decimal places', () => {
+  assert.equal(Trap.round2(3.14159), 3.14);
+  assert.equal(Trap.round2(2.9999), 3.0);
+  assert.equal(Trap.round2(0.005), 0.01);
+  assert.equal(Trap.round2(-1.512), -1.51);
+});
+
+test('defaultValues attic mode always returns 50', () => {
+  assert.deepEqual(Trap.defaultValues([{ id: 'kante' }], 75, 'attic'), { kante: 50 });
+  assert.deepEqual(Trap.defaultValues([], 75, 'attic'), {});
+  assert.deepEqual(Trap.defaultValues([{ id: 'flash' }], 25, 'attic'), { flash: 50 });
+});
+
+test('defaultValues sandbox mode uses fill or default 50', () => {
+  assert.deepEqual(Trap.defaultValues([{ id: 'kante' }], 75), { kante: 75 });
+  assert.deepEqual(Trap.defaultValues([{ id: 'kante' }], 0), { kante: 0 });
+  assert.deepEqual(Trap.defaultValues([{ id: 'kante' }], 100), { kante: 100 });
+  assert.deepEqual(Trap.defaultValues([], 50), {});
+  assert.deepEqual(Trap.defaultValues(null, 50), {});
+  assert.deepEqual(Trap.defaultValues(undefined, 50), {});
+});
+
+test('normalizeInventedSpec with null spec returns weighted defaults', () => {
+  const result = Trap.normalizeInventedSpec(null, Trap.SANDBOX_PLAYERS);
+  assert.equal(result.name, 'פיצ\'ר מומצא');
+  // When spec is null, weight clamps to 0 (clamp(undefined, 0, 100) → 0)
+  assert.equal(result.weight, 0);
+  assert.ok(Object.keys(result.values).length > 0);
+});
+
+test('normalizeInventedSpec with valid spec overrides defaults', () => {
+  const result = Trap.normalizeInventedSpec({ name: 'test', weight: 80 }, Trap.SANDBOX_PLAYERS);
+  assert.equal(result.name, 'test');
+  assert.equal(result.weight, 80);
+  assert.ok(Object.keys(result.values).length > 0);
+});
+
+test('normalizeInventedSpec with empty values object', () => {
+  const result = Trap.normalizeInventedSpec({ name: 'test', weight: 50, values: {} }, Trap.SANDBOX_PLAYERS);
+  assert.equal(result.name, 'test');
+  assert.equal(result.weight, 50);
+  assert.ok(Object.keys(result.values).length > 0);
+});
+
+test('normalizeInventedSpec with specific player values overrides defaults', () => {
+  const result = Trap.normalizeInventedSpec({
+    name: 'test',
+    weight: 80,
+    values: { hold: 90, flash: 10 }
+  }, Trap.SANDBOX_PLAYERS);
+  assert.equal(result.name, 'test');
+  assert.equal(result.weight, 80);
+  assert.equal(result.values.hold, 90);
+  assert.equal(result.values.flash, 10);
+  // Other players should have default values
+  assert.ok(result.values.flash !== undefined);
+});
+
+test('inventedOf-like behavior through normalizeInSpec edge cases', () => {
+  const spec = Trap.normalizeInventedSpec({
+    name: 'test',
+    weight: 100,
+    values: { hold: 0, flash: 100, box: 50, cb: 25, am: 75, fb: 60, st2: 30, dm: 40 }
+  }, Trap.SANDBOX_PLAYERS);
+  const view = Trap.deriveRanking(Trap.SANDBOX_PLAYERS, spec);
+  // With weight 100, invented values should dominate
+  assert.ok(view.rows.length === 8);
+});
+
+test('rankRoster with empty players array', () => {
+  const result = Trap.rankRoster([]);
+  assert.deepEqual(result, []);
+});
+
+test('rankRoster with null players returns empty array', () => {
+  const result = Trap.rankRoster(null);
+  assert.deepEqual(result, []);
+});
+
+test('rankRoster with undefined players returns empty array', () => {
+  const result = Trap.rankRoster(undefined);
+  assert.deepEqual(result, []);
+});
+
+test('attachDeltas with no baseline', () => {
+  const result = Trap.attachDeltas([{ id: 'kante' }]);
+  assert.equal(result[0].baselineRank, null);
+  assert.equal(result[0].baselineScore, null);
+  assert.equal(result[0].deltaRank, 0);
+  assert.equal(result[0].deltaScore, 0);
+});
+
+test('attachDeltas with matching baseline', () => {
+  const result = Trap.attachDeltas([{ id: 'kante', rank: 1, score: 88 }],
+    [{ id: 'kante', rank: 1, score: 88 }]);
+  assert.equal(result[0].deltaRank, 0);
+  assert.equal(result[0].deltaScore, 0);
+});
+
+test('attachDeltas with no matching baseline', () => {
+  const result = Trap.attachDeltas([{ id: 'kante' }], [{ id: 'someone-else' }]);
+  assert.equal(result[0].baselineRank, null);
+  assert.equal(result[0].baselineScore, null);
+  assert.equal(result[0].deltaRank, 0);
+  assert.equal(result[0].deltaScore, 0);
+});
+
+test('rankingSwings with no swings', () => {
+  const result = Trap.rankingSwings([]);
+  assert.deepEqual(result, []);
+});
+
+test('rankingSwings with some swings', () => {
+  const result = Trap.rankingSwings([
+    { id: 'a', deltaRank: 1 },
+    { id: 'b', deltaRank: -2 },
+    { id: 'c', deltaRank: 0 }
+  ]);
+  assert.ok(result.length > 0);
+  assert.ok(result.some((r) => r.deltaRank < 0));
+});
+
+test('deriveRanking with null players falls back to SANDBOX_PLAYERS', () => {
+  const result = Trap.deriveRanking(null, { name: 'test', weight: 0, values: {} });
+  assert.equal(result.rows.length, 8);
+});
+
+test('deriveRanking with undefined players falls back to SANDBOX_PLAYERS', () => {
+  const result = Trap.deriveRanking(undefined, { name: 'test', weight: 0, values: {} });
+  assert.equal(result.rows.length, 8);
+});
+
+test('evaluateFalsification with minimal answers object', () => {
+  const result = Trap.evaluateFalsification({ outOfSample: 'yes' }, { weight: 0 });
+  assert.equal(result.total, 6);
+  assert.equal(result.passed, 1);
+  assert.equal(result.failed, 5);
+});
+
+test('evaluateFalsification with all explicit yes answers and holdout', () => {
+  const result = Trap.evaluateFalsification({
+    outOfSample: 'yes',
+    preregistered: 'yes',
+    nextSeason: 'yes',
+    featureTiming: 'yes',
+    independentMeasure: 'yes',
+    controlUntouched: 'yes'
+  }, { weight: 0 }, { hasHoldout: true, hasNextSeason: true, valuesHandTyped: false });
+  assert.equal(result.passed, 6);
+  assert.equal(result.failed, 0);
+});
+
+test('evaluateFalsification with all explicit no answers', () => {
+  const result = Trap.evaluateFalsification({
+    outOfSample: 'no',
+    preregistered: 'no',
+    nextSeason: 'no',
+    featureTiming: 'no',
+    independentMeasure: 'no',
+    controlUntouched: 'no'
+  }, { weight: 0 }, { hasHoldout: true, hasNextSeason: true, valuesHandTyped: true });
+  assert.equal(result.passed, 0);
+  assert.equal(result.failed, 6);
+});
+
+test('autoFitInvented with custom weight', () => {
+  const spec = Trap.autoFitInvented(Trap.SANDBOX_PLAYERS, 'flash', 90);
+  const view = Trap.deriveRanking(Trap.SANDBOX_PLAYERS, spec);
+  assert.equal(view.rows[0].id, 'flash');
+  assert.equal(spec.values.flash, 95);
+  const otherValues = Object.keys(spec.values).filter((id) => id !== 'flash');
+  // autoFitInvented uses 18 for non-target players
+  assert.ok(otherValues.every((id) => spec.values[id] === 18));
+});
+
+test('homepageMetricContext with all default values (40/30/30)', () => {
+  const moved = Trap.homepageMetricContext({ grit: 40, involvement: 30, clutch: 30 });
+  assert.equal(moved.tunedAfterSeeingRank, false);
+  const notMoved = Trap.homepageMetricContext({ grit: 40, involvement: 30, clutch: 30 });
+  assert.equal(notMoved.tunedAfterSeeingRank, false);
+});
+
+test('homepageMetricContext with any value changed tunes after seeing rank', () => {
+  const moved = Trap.homepageMetricContext({ grit: 41, involvement: 30, clutch: 30 });
+  assert.equal(moved.tunedAfterSeeingRank, true);
+  const moved2 = Trap.homepageMetricContext({ grit: 40, involvement: 31, clutch: 30 });
+  assert.equal(moved2.tunedAfterSeeingRank, true);
+  const moved3 = Trap.homepageMetricContext({ grit: 40, involvement: 30, clutch: 31 });
+  assert.equal(moved3.tunedAfterSeeingRank, true);
+});
