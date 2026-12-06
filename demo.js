@@ -1410,33 +1410,78 @@
     return ranks;
   }
 
+  function isConstant(values) {
+    for (let i = 1; i < values.length; i += 1) {
+      if (values[i] !== values[0]) return false;
+    }
+    return true;
+  }
+
+  // Two passes around the mean: the one-pass n·Σxy − Σx·Σy form cancels
+  // catastrophically on large values (1e8 + 0.1, 1e8 + 0.2, … against 1, 2, …
+  // came out as 0 instead of 1). A constant series has no correlation to
+  // speak of and stays 0, as before.
   function pearson(xs, ys) {
+    if (!xs || !ys || xs.length !== ys.length) return null;
     const n = xs.length;
     if (n < 2) return null;
-    let sx = 0;
-    let sy = 0;
+    const x = xs.map(function (v) { return Number(v) || 0; });
+    const y = ys.map(function (v) { return Number(v) || 0; });
+    if (isConstant(x) || isConstant(y)) return 0;
+    let mx = 0;
+    let my = 0;
+    for (let i = 0; i < n; i += 1) {
+      mx += x[i];
+      my += y[i];
+    }
+    mx /= n;
+    my /= n;
     let sxx = 0;
     let syy = 0;
     let sxy = 0;
     for (let i = 0; i < n; i += 1) {
-      const x = Number(xs[i]) || 0;
-      const y = Number(ys[i]) || 0;
-      sx += x;
-      sy += y;
-      sxx += x * x;
-      syy += y * y;
-      sxy += x * y;
+      const dx = x[i] - mx;
+      const dy = y[i] - my;
+      sxx += dx * dx;
+      syy += dy * dy;
+      sxy += dx * dy;
     }
-    const num = n * sxy - sx * sy;
-    const den = Math.sqrt((n * sxx - sx * sx) * (n * syy - sy * sy));
+    const den = Math.sqrt(sxx * syy);
     if (!den) return 0;
-    return round2(num / den);
+    return round2(clamp(sxy / den, -1, 1));
   }
 
-  function spearman(xs, ys) {
-    if (!xs || !ys || xs.length !== ys.length || xs.length < 2) return null;
-    return pearson(rankValues(xs), rankValues(ys));
+  function isMissingNumber(value) {
+    if (value == null) return true;
+    if (typeof value === 'string' && value.trim() === '') return true;
+    return !Number.isFinite(Number(value));
   }
+
+  // Pairwise-complete: a pair with a missing side (null, blank, NaN) is left
+  // out instead of being ranked as a zero, which dragged a missing outcome to
+  // the bottom of the ranking and invented a correlation.
+  function spearman(xs, ys) {
+    if (!xs || !ys || xs.length !== ys.length) return null;
+    const px = [];
+    const py = [];
+    for (let i = 0; i < xs.length; i += 1) {
+      if (isMissingNumber(xs[i]) || isMissingNumber(ys[i])) continue;
+      px.push(Number(xs[i]));
+      py.push(Number(ys[i]));
+    }
+    if (px.length < 2) return null;
+    return pearson(rankValues(px), rankValues(py));
+  }
+
+  // ρ values are reported to two decimals, so gaps between them are taken in
+  // whole hundredths. In floating point 0.7 − 0.5 is 0.19999999999999996,
+  // which slipped under a 0.2 threshold and hid the overfitting warning.
+  function rhoGap(a, b) {
+    if (isMissingNumber(a) || isMissingNumber(b)) return null;
+    return (Math.round(Number(a) * 100) - Math.round(Number(b) * 100)) / 100;
+  }
+
+  const OVERFIT_DROP = 0.2;
 
   function worldCupGroup(team) {
     return WC2018_TEAM_GROUP[team] || null;
@@ -1494,9 +1539,7 @@
     });
     const trainStats = foldStats(train, outcomeId);
     const testStats = foldStats(test, outcomeId);
-    const drop = (trainStats.rho != null && testStats.rho != null)
-      ? round2(trainStats.rho - testStats.rho)
-      : null;
+    const drop = rhoGap(trainStats.rho, testStats.rho);
     return {
       outcomeId: outcomeId,
       outcomeLabel: meta.label,
@@ -1521,7 +1564,8 @@
     notes.push('זו אינה עונה חדשה.');
     if (meta.leaky) notes.push(meta.leakNote);
     if (testStats.n < 20) notes.push('מדגם המבחן קטן — אסור להכריז על תוקף.');
-    if (trainStats.rho != null && testStats.rho != null && trainStats.rho - testStats.rho >= 0.2) {
+    const drop = rhoGap(trainStats.rho, testStats.rho);
+    if (drop != null && drop >= OVERFIT_DROP) {
       notes.push('ρ באימון גבוה בהרבה מבמבחן — חשד להתאמת-יתר למדגם.');
     }
     if (testStats.rho == null) notes.push('אין מספיק שחקנים לחישוב Spearman במבחן.');
@@ -2788,6 +2832,8 @@
     assignFold: assignFold,
     spearman: spearman,
     pearson: pearson,
+    rhoGap: rhoGap,
+    OVERFIT_DROP: OVERFIT_DROP,
     outcomeValue: outcomeValue,
     buildEventExplorer: buildEventExplorer,
     glossaryForPlayer: glossaryForPlayer,
