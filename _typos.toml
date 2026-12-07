@@ -1,0 +1,4 @@
+# `OT` is the position-group code for "other / unrecognised position"
+# (alongside GK, DF, MF, FW, UT and G, F, C) in demo.js and basketball.js.
+[default.extend-identifiers]
+OT = "OT"
