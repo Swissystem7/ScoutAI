@@ -1,0 +1,3 @@
+# Narrow allowance: 'OT' is the "other positions" group code (see demo.js POSITION_FILTER_GROUPS), not a typo.
+[default]
+extend-ignore-re = ["'OT'"]
