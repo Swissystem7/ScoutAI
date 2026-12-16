@@ -900,3 +900,10 @@ test('the source banner stops sticking on short screens such as a phone held sid
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /@media\(max-height:760px\)\{\.banner\{position:static\}\}/);
 });
+
+test('lesson and course step bars keep keyboard focus after a move', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /function refocusNav\(nav, attr, token\)/);
+  assert.match(html, /refocusNav\(lessonNav, 'data-step', token\);/);
+  assert.match(html, /refocusNav\(document\.getElementById\('courseNav'\), 'data-course', token\);/);
+});

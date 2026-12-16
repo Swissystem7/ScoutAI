@@ -1496,6 +1496,13 @@
     event.preventDefault();
     next.focus();
   });
+  // The step bars are rebuilt on every move, which drops keyboard focus. Put it back on the same
+  // button, or on the current step when that button is now disabled.
+  function refocusNav(nav, attr, token) {
+    const again = nav.querySelector('button[' + attr + '="' + token + '"]:not([disabled])') ||
+      nav.querySelector('[aria-current="step"]');
+    if (again) again.focus({ preventScroll: true });
+  }
   lessonNav.addEventListener('click', function (event) {
     const button = event.target.closest('button[data-step]');
     if (!button || button.disabled || !view) return;
@@ -1504,6 +1511,7 @@
     else if (token === 'prev') lessonIndex = Math.max(0, lessonIndex - 1);
     else lessonIndex = Number(token) || 0;
     renderLesson(view);
+    refocusNav(lessonNav, 'data-step', token);
   });
   document.getElementById('courseNav').addEventListener('click', function (event) {
     const button = event.target.closest('button[data-course]');
@@ -1516,6 +1524,7 @@
     else next = Number(token) || 0;
     document.getElementById('course').dataset.step = String(next);
     recompute();
+    refocusNav(document.getElementById('courseNav'), 'data-course', token);
     const lesson = ScoutAIDemo.CURRICULUM_LESSONS[next];
     const target = lesson && document.getElementById(lesson.section);
     if (target && target.scrollIntoView) target.scrollIntoView({ block: 'start' });
