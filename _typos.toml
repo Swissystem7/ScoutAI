@@ -1,3 +1,4 @@
-# Narrow allowance: 'OT' is the "other positions" group code (see demo.js POSITION_FILTER_GROUPS), not a typo.
-[default]
-extend-ignore-re = ["'OT'"]
+# 'OT' is the "other positions" group code (see demo.js POSITION_FILTER_GROUPS), not a typo.
+# It also appears unquoted (comments, labels like "(OT)", object keys), so allow the word itself.
+[default.extend-words]
+OT = "OT"
