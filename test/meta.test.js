@@ -27,3 +27,12 @@ test('meta descriptions are distinct and short enough for a search snippet', () 
     assert.ok(text.length >= 50 && text.length <= 160, `${PAGES[i]}: ${text.length} chars`);
   });
 });
+
+test('the home page shares the approved og and twitter text', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const head = html.slice(0, html.indexOf('</head>'));
+  const approved = 'כלי לימוד בדפדפן לבניית מדד כדורגל שקוף — לא AI ולא סקאוטינג';
+  assert.ok(head.includes(`<meta property="og:description" content="${approved}">`));
+  assert.ok(head.includes(`<meta name="twitter:description" content="${approved}">`));
+  assert.equal((head.match(/property="og:title"/g) || []).length, 1);
+});
