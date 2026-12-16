@@ -489,6 +489,19 @@
     });
   }
 
+  function aggregateRoundWindow(lines, focalRound, options) {
+    const focal = Number(focalRound);
+    if (!Array.isArray(lines) || !Number.isFinite(focal)) return [];
+    const opts = options || {};
+    const before = opts.before == null ? 1 : Math.max(0, Math.floor(Number(opts.before)));
+    const after = opts.after == null ? 0 : Math.max(0, Math.floor(Number(opts.after)));
+    const firstRound = focal - before;
+    const lastRound = focal + after;
+    return aggregateGameLines(lines.filter(function (line) {
+      return has(line, 'round') && line.round >= firstRound && line.round <= lastRound;
+    }));
+  }
+
   function seasonRowsFrom(players, col, warnings) {
     // Traded players: keep the combined TOT / 2TM row, drop the per-team rows.
     const combined = {};
@@ -1465,6 +1478,7 @@
     spellingProbe: spellingProbe,
     panimTest: panimTest,
     aggregateGameLines: aggregateGameLines,
+    aggregateRoundWindow: aggregateRoundWindow,
     defaultSplitRound: defaultSplitRound,
     seasonSplitTest: seasonSplitTest
   };
