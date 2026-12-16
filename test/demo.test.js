@@ -890,3 +890,8 @@ test('event explorer exports its table as CSV with the score-fields filter and p
   assert.match(html, /<button id="downloadExplorerCsv"[^>]*disabled/);
   assert.match(html, /id="explorerCsvStatus"[^>]*role="status"[^>]*aria-live="polite"/);
 });
+
+test('live formula line is laid out left-to-right so the first weight stays next to Grit', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /<p id="formulaLine" class="formula" dir="ltr"><\/p>/);
+});
