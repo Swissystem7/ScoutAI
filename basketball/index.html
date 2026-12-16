@@ -5,38 +5,61 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>מעבדת כדורסל — ScoutAI</title>
   <meta name="description" content="מעבדת כדורסל: בנו מדד שקוף ל-40 דקות על קובץ CSV שלכם, בדקו אותו על קבוצות מוחזקות, והעמידו את PanimGuide למבחן מול רעש ומחקרים.">
+  <meta name="color-scheme" content="light dark">
   <style>
-    :root{font-family:Arial,sans-serif;color:#17211b;background:#f3f6f1}*{box-sizing:border-box}
-    body{margin:0}.skip{position:absolute;inset-inline-start:-999px;top:8px;background:#fff;color:#10281d;padding:8px 12px;border-radius:8px;z-index:5}
-    .skip:focus{inset-inline-start:8px}.shell{max-width:1040px;margin:auto;padding:24px}
-    .banner{position:sticky;top:0;z-index:2;background:#10281d;color:#fff;padding:16px;border-radius:14px;line-height:1.6}
-    .banner code,.badge{background:#dff4e7;color:#0f3d26;border-radius:999px;padding:4px 8px;font-weight:700}.banner code{display:inline-block;margin:2px}
-    .card{background:#fff;border:1px solid #dbe4dc;border-radius:18px;padding:22px;margin-top:18px}h1,h2{margin-top:0}p,li{line-height:1.65}
-    label{font-weight:700}input,button,select{font:inherit;padding:11px;border-radius:10px;border:1px solid #8a9a8e}
-    button{background:#145c3d;color:#fff;font-weight:700;cursor:pointer;margin-top:10px}button:disabled{opacity:0.6;cursor:not-allowed}
-    button.secondary{background:#fff;color:#145c3d;border:2px solid #145c3d;margin-inline-end:8px}
-    .notice{border-inline-start:4px solid #8a5a00;background:#fff6dd;padding:12px;color:#3d2e00}.danger{border-inline-start:4px solid #8a1f1f;background:#f8ecec;padding:12px;color:#3d1010}
-    .ok{border-inline-start:4px solid #145c3d;background:#e6f3ea;padding:12px;color:#0f3d26}
-    .toc,.nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.toc a,.nav a{color:#dff4e7;font-weight:700;text-decoration:underline;display:inline-flex;align-items:center;padding:8px 10px}
-    .sport{display:flex;gap:8px;margin:0 0 12px}.sport a{border:2px solid #145c3d;border-radius:999px;padding:8px 14px;color:#145c3d;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
-    .sport a[aria-current="page"]{background:#145c3d;color:#fff}
+    /* Design tokens: design/briefs/scoutai-home-alt-brief.txt, Alternative 1 «Clinical Lab» (light + dark). */
+    :root{
+      color-scheme:light dark;
+      --bg:#f3f6f1;--card:#fff;--border:#dbe4dc;--text:#17211b;--accent:#145c3d;--on-accent:#fff;
+      --strong:#145c3d;--muted:#17211b;--th:#17211b;--rule:#dbe4dc;--field:#fff;--field-border:#145c3d;
+      --banner:#10281d;--on-banner:#fff;--chip:#f3f6f1;--on-chip:#10281d;--focus:#145c3d;--link:#145c3d;
+      --notice-bg:#f8faf7;--notice-line:#0f766e;--notice-text:#17211b;
+      --danger-bg:#f3f6f1;--danger-line:#17211b;--danger-text:#17211b;
+      --ok-bg:#f3f6f1;--ok-line:#145c3d;--ok-text:#17211b;
+      --gap:24px;--pad:24px
+    }
+    @media(prefers-color-scheme:dark){:root{
+      --bg:#0b1410;--card:#10281d;--border:#145c3d;--text:#e2ece6;--accent:#4ade80;--on-accent:#0b1410;
+      --strong:#4ade80;--muted:#e2ece6;--th:#e2ece6;--rule:#145c3d;--field:#0b1410;--field-border:#0f766e;
+      --banner:#0b1410;--on-banner:#e2ece6;--chip:#e2ece6;--on-chip:#10281d;--focus:#4ade80;--link:#4ade80;
+      --notice-bg:#1e293b;--notice-line:#2dd4bf;--notice-text:#e2ece6;
+      --danger-bg:#121212;--danger-line:#e2ece6;--danger-text:#e2ece6;
+      --ok-bg:#0b1410;--ok-line:#4ade80;--ok-text:#e2ece6
+    }}
+    :root{font-family:sans-serif;color:var(--text);background:var(--bg)}*{box-sizing:border-box}
+    body{margin:0}.skip{position:absolute;inset-inline-start:-999px;top:8px;background:var(--card);color:var(--text);padding:8px 12px;border-radius:8px;z-index:5}
+    .skip:focus{inset-inline-start:8px}.shell{max-width:1040px;margin:auto;padding:var(--pad)}
+    .banner{position:sticky;top:0;z-index:2;background:var(--banner);color:var(--on-banner);padding:16px;border-radius:14px;line-height:1.6}
+    .banner code,.badge{background:var(--chip);color:var(--on-chip);border-radius:999px;padding:4px 8px;font-weight:700}.banner code{display:inline-block;margin:2px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:var(--pad);margin-top:var(--gap)}h1,h2{margin-top:0}p,li{line-height:1.65}
+    a{color:var(--link)}
+    label{font-weight:700}input,button,select{font:inherit;padding:11px;border-radius:10px;border:1px solid var(--field-border)}
+    input,select{background:var(--field);color:var(--text)}
+    button{background:var(--accent);color:var(--on-accent);font-weight:700;cursor:pointer;margin-top:10px}button:disabled{opacity:0.6;cursor:not-allowed}
+    button.secondary{background:var(--card);color:var(--accent);border:2px solid var(--accent);margin-inline-end:8px}
+    .notice{border-inline-start:4px solid var(--notice-line);background:var(--notice-bg);padding:12px;color:var(--notice-text)}.danger{border-inline-start:4px solid var(--danger-line);background:var(--danger-bg);padding:12px;color:var(--danger-text)}
+    .ok{border-inline-start:4px solid var(--ok-line);background:var(--ok-bg);padding:12px;color:var(--ok-text)}
+    .toc,.nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.toc a,.nav a{color:var(--chip);font-weight:700;text-decoration:underline;display:inline-flex;align-items:center;padding:8px 10px}
+    .sport{display:flex;gap:8px;margin:0 0 12px}.sport a{border:2px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+    .sport a[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
     .sliders{display:grid;gap:12px;margin:16px 0}.slider-row{display:grid;grid-template-columns:200px 1fr 60px;gap:10px;align-items:center}
-    .slider-row input[type=range]{width:100%;padding:0;border:0;accent-color:#145c3d}
-    .formula{font-size:1rem;color:#0f3d26;margin:12px 0;font-weight:700}
+    .slider-row input[type=range]{width:100%;padding:0;border:0;background:none}input[type=range],input[type=checkbox]{accent-color:var(--accent)}
+    .formula{font-size:1rem;color:var(--strong);margin:12px 0;font-weight:700}
     .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.95rem}caption{text-align:start;font-weight:700;padding:8px 0}
-    th,td{text-align:start;padding:9px 8px;border-bottom:1px solid #c5d0c6;vertical-align:top}th{font-size:.85rem;color:#2d3a32}
+    th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}th{font-size:.85rem;color:var(--th)}
     td.num,th.num{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
-    .muted{color:#3d4a42;font-size:.88rem}.status{min-height:1.5em;font-weight:700}
+    .muted{color:var(--muted);font-size:.88rem}.status{min-height:1.5em;font-weight:700}
     .row-inline{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row-inline label{display:flex;gap:8px;align-items:center}
     ul.msgs{margin:8px 0;padding-inline-start:20px}ul.msgs li{margin:4px 0}
-    .sources li{margin-bottom:10px}.sources a{color:#0f3d26}
+    .sources li{margin-bottom:10px}.sources a{color:var(--strong)}
     .verdict{font-size:1.02rem;line-height:1.7}
-    details{margin-top:16px;border-top:1px solid #dbe4dc;padding-top:6px}summary{cursor:pointer;padding:12px 0;min-height:44px}
-    :focus-visible{outline:3px solid #0b3d28;outline-offset:3px}input[type=range]:focus-visible{outline-offset:4px}
+    details{margin-top:16px;border-top:1px solid var(--border);padding-top:6px}summary{cursor:pointer;padding:12px 0;min-height:44px}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:3px}input[type=range]:focus-visible{outline-offset:4px}
+    .banner :focus-visible{outline-color:var(--chip)}
     button,select,input[type=file],.nav a,.toc a,.sport a{min-height:44px}
     input[type=checkbox]{width:22px;height:22px}
-    footer{color:#3d4a42;font-size:.9rem;margin:22px 0}
-    @media(max-width:650px){.slider-row{grid-template-columns:1fr}.banner{position:static;padding:12px}.shell{padding:12px}}
+    footer{color:var(--muted);font-size:.9rem;margin:22px 0}
+    @media(max-width:650px){:root{--gap:12px;--pad:12px}.card{padding:16px}.slider-row{grid-template-columns:1fr}.banner{position:static;padding:12px}}
   </style>
 </head>
 <body>
