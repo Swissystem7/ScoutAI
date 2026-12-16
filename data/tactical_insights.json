@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "low-pass-accuracy",
+      "priority": 10,
+      "conditions": [
+        { "field": "minutes", "operator": "gte", "value": 30 },
+        { "field": "passAccuracy", "operator": "lt", "value": 75 }
+      ],
+      "message": "Pass accuracy is {passAccuracy}% after {minutes} minutes - choose simpler passes under pressure."
+    },
+    {
+      "id": "high-turnovers",
+      "priority": 20,
+      "conditions": [{ "field": "turnovers", "operator": "gte", "value": 3 }],
+      "message": "You lost possession {turnovers} times - shield the ball and scan before receiving."
+    },
+    {
+      "id": "low-defensive-actions",
+      "priority": 30,
+      "conditions": [
+        { "field": "minutes", "operator": "gte", "value": 45 },
+        { "field": "tackles", "operator": "lt", "value": 2 },
+        { "field": "interceptions", "operator": "lt", "value": 1 }
+      ],
+      "message": "Only {tackles} tackles and {interceptions} interceptions in {minutes} minutes - step in earlier to challenge."
+    },
+    {
+      "id": "no-shots",
+      "priority": 40,
+      "conditions": [
+        { "field": "minutes", "operator": "gte", "value": 45 },
+        { "field": "shots", "operator": "eq", "value": 0 }
+      ],
+      "message": "No shots in {minutes} minutes - make more runs into shooting positions."
+    },
+    {
+      "id": "high-work-rate",
+      "priority": 50,
+      "conditions": [{ "field": "distanceKm", "operator": "gte", "value": 10 }],
+      "message": "You covered {distanceKm} km - your work rate is creating options for teammates."
+    },
+    {
+      "id": "goal-threat",
+      "priority": 60,
+      "conditions": [
+        { "field": "goals", "operator": "gte", "value": 1 },
+        { "field": "shots", "operator": "gte", "value": 1 }
+      ],
+      "message": "You scored {goals} goal or goals from {shots} shots - keep attacking the same spaces."
+    },
+    {
+      "id": "creative-output",
+      "priority": 70,
+      "conditions": [{ "field": "assists", "operator": "gte", "value": 2 }],
+      "message": "Your {assists} assists show strong final-ball quality - keep playing forward early."
+    },
+    {
+      "id": "low-minutes",
+      "priority": 90,
+      "conditions": [{ "field": "minutes", "operator": "lt", "value": 20 }],
+      "message": "Only {minutes} minutes played - use the cameo to press with energy and show for the ball."
+    }
+  ]
+}
