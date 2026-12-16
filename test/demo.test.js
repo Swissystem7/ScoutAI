@@ -895,3 +895,8 @@ test('live formula line is laid out left-to-right so the first weight stays next
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /<p id="formulaLine" class="formula" dir="ltr"><\/p>/);
 });
+
+test('the source banner stops sticking on short screens such as a phone held sideways', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /@media\(max-height:760px\)\{\.banner\{position:static\}\}/);
+});
