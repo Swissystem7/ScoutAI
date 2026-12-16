@@ -145,3 +145,25 @@ test('a store built with tactical content adds step 6 to the selected player les
   assert.match(view.lesson[5].body, /^Grinder: שיחק מספיק דקות\./);
   assert.equal(createStore({ players }).derive(DEFAULT_METRIC).lesson.length, 5);
 });
+
+test('the shipped tactical summary file is fully valid and shows step 6 on the open data', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tactical_insights.json'), 'utf8'));
+  const content = normalizeInsightsContent(raw);
+  assert.equal(content.templates.length, raw.templates.length);
+  assert.equal(content.rules.length, raw.rules.length);
+  assert.equal(raw.templates.length, 3);
+  assert.equal(raw.rules.length, 8);
+  const events = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'data', 'wc2018_event_aggregates.json'), 'utf8')
+  );
+  const view = createStore(events, { insights: content }).derive(DEFAULT_METRIC, DEFAULT_METRIC);
+  const withSummary = view.rows.filter((row) => buildInsights(row, content));
+  assert.ok(withSummary.length > 0, 'some players get a tactical summary');
+  withSummary.forEach((row) => {
+    const step = buildLesson(row, DEFAULT_METRIC, { insights: content })[5];
+    assert.doesNotMatch(step.body, /\{[a-z]+\}/, `${row.name}: every placeholder is filled`);
+    assert.match(step.body, /לא הערכה מקצועית/);
+  });
+});

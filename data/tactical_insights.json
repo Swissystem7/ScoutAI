@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "player_lesson_summary",
+      "title": "סיכום שחקן בשיעור",
+      "applies_to": [
+        "GK",
+        "DF",
+        "MF",
+        "FW"
+      ],
+      "body": "{name} ({team}), {position}, שיחק {minutes} דקות בנתוני השיעור. הציון המשוקלל בניתוח הוא {score}, והדירוג הוא {rank}. רכיבי הציון: Grit {grit}, Involvement {involvement}, Clutch {clutch}. המספרים האלה מתארים את מה שנמדד בשיעור הזה לפי המשקלות שנבחרו, ולא הערכה מקצועית של השחקן. תובנות: {insights}"
+    },
+    {
+      "id": "player_progress_lesson",
+      "title": "התקדמות אישית בין ניתוחים",
+      "applies_to": [
+        "DF",
+        "MF",
+        "FW"
+      ],
+      "body": "{name} ({team}), {position}: בדירוג של השיעור הנוכחי המקום הוא {rank}, עם ציון {score} על פני {minutes} דקות. השינוי בדירוג מול ניתוח הבסיס מופיע בתובנות, ושינוי חיובי פירושו עלייה בדירוג. רכיבים בניתוח: Grit {grit}, Involvement {involvement}, Clutch {clutch}. תובנות: {insights}"
+    },
+    {
+      "id": "position_profile_lesson",
+      "title": "פרופיל לפי עמדה בניתוח",
+      "applies_to": [
+        "GK",
+        "DF",
+        "MF",
+        "FW"
+      ],
+      "body": "פרופיל העמדה {position} של {name} ({team}) בשיעור: Grit {grit} משקף לחיצות, תיקולים וחטיפות; Involvement {involvement} משקף פעולות התקדמות ומסירות מפתח; Clutch {clutch} משקף xG, נגיעות ברחבה ובעיטות למסגרת. הציון {score} והדירוג {rank} נמדדו על {minutes} דקות. תובנות: {insights}"
+    }
+  ],
+  "rules": [
+    {
+      "id": "press_activity_high",
+      "text": "בניתוח השיעור נרשמו לחיצות ל-90 דקות ברמה גבוהה ביחס לשאר השחקנים במדגם, וזה בא לידי ביטוי גם ברכיב Grit.",
+      "when": [
+        {
+          "field": "components.raw.pressures90",
+          "op": ">=",
+          "value": 21
+        },
+        {
+          "field": "components.grit",
+          "op": ">=",
+          "value": 70
+        }
+      ],
+      "applies_to": [
+        "DF",
+        "MF",
+        "FW"
+      ]
+    },
+    {
+      "id": "press_activity_low",
+      "text": "בניתוח השיעור מספר הלחיצות ל-90 דקות נמוך ביחס לשאר השחקנים במדגם.",
+      "when": [
+        {
+          "field": "components.raw.pressures90",
+          "op": "<=",
+          "value": 7
+        }
+      ],
+      "applies_to": [
+        "DF",
+        "MF",
+        "FW"
+      ]
+    },
+    {
+      "id": "defensive_actions_strength",
+      "text": "בשיעור נרשמו תיקולים וחטיפות ל-90 דקות ברמה גבוהה, יחד עם פעולות הגנה ל-90 דקות מעל החציון.",
+      "when": [
+        {
+          "field": "components.raw.tacklesInt90",
+          "op": ">=",
+          "value": 2.3
+        },
+        {
+          "field": "components.raw.defensive90",
+          "op": ">=",
+          "value": 6.9
+        }
+      ],
+      "applies_to": [
+        "DF",
+        "MF"
+      ]
+    },
+    {
+      "id": "progressive_passing_strength",
+      "text": "בניתוח השיעור נרשמו פעולות התקדמות ל-90 דקות ומסירות ל-90 דקות ברמה גבוהה ביחס למדגם.",
+      "when": [
+        {
+          "field": "components.raw.progressive90",
+          "op": ">=",
+          "value": 23
+        },
+        {
+          "field": "components.raw.passes90",
+          "op": ">=",
+          "value": 44
+        }
+      ],
+      "applies_to": [
+        "DF",
+        "MF"
+      ]
+    },
+    {
+      "id": "key_pass_creation",
+      "text": "בשיעור נרשמו מסירות מפתח ל-90 דקות ברמה גבוהה, ורכיב Involvement נמצא בחלק העליון של הסולם.",
+      "when": [
+        {
+          "field": "components.raw.keyPasses90",
+          "op": ">=",
+          "value": 1.8
+        },
+        {
+          "field": "components.involvement",
+          "op": ">=",
+          "value": 70
+        }
+      ],
+      "applies_to": [
+        "MF",
+        "FW"
+      ]
+    },
+    {
+      "id": "box_presence_high_xg",
+      "text": "בניתוח השיעור נרשמו xG ל-90 דקות ונגיעות ברחבה ל-90 דקות ברמה גבוהה ביחס למדגם.",
+      "when": [
+        {
+          "field": "components.raw.xg90",
+          "op": ">=",
+          "value": 0.38
+        },
+        {
+          "field": "components.raw.boxTouches90",
+          "op": ">=",
+          "value": 6.2
+        }
+      ],
+      "applies_to": [
+        "MF",
+        "FW"
+      ]
+    },
+    {
+      "id": "shots_on_target_with_low_xg",
+      "text": "בשיעור נרשמו בעיטות למסגרת ל-90 דקות ברמה גבוהה, אך ה-xG ל-90 דקות נשאר נמוך, כך שהבעיטות למסגרת הגיעו ממצבים בעלי סיכוי נמוך יחסית.",
+      "when": [
+        {
+          "field": "components.raw.shotsOnTarget90",
+          "op": ">=",
+          "value": 0.9
+        },
+        {
+          "field": "components.raw.xg90",
+          "op": "<",
+          "value": 0.19
+        }
+      ],
+      "applies_to": [
+        "FW"
+      ]
+    },
+    {
+      "id": "rank_rise_vs_baseline",
+      "text": "בדירוג השיעור נרשמה עלייה של לפחות שלושה מקומות לעומת ניתוח הבסיס במשקלות 40/30/30, אצל שחקן עם לפחות 270 דקות.",
+      "when": [
+        {
+          "field": "deltaRank",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "field": "minutes",
+          "op": ">=",
+          "value": 270
+        },
+        {
+          "field": "rank",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "applies_to": [
+        "GK",
+        "DF",
+        "MF",
+        "FW"
+      ]
+    }
+  ]
+}
