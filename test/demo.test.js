@@ -202,14 +202,14 @@ test('createStore prepares players once and derive feeds table, lesson, and frag
   assert.equal(gritView.curriculum.length, 8);
 });
 
-test('loadLabSources fetches only the shipped event aggregate', async () => {
+test('loadLabSources fetches only the shipped event aggregate and the optional tactical summary', async () => {
   const calls = [];
   const fake = (path) => {
     calls.push(path);
     return Promise.resolve({ ok: true, json: () => Promise.resolve({ players: [] }) });
   };
   const lab = await loadLabSources(fake);
-  assert.deepEqual(calls, ['data/wc2018_event_aggregates.json']);
+  assert.deepEqual(calls.sort(), ['data/tactical_insights.json', 'data/wc2018_event_aggregates.json']);
   assert.ok(lab.store);
   assert.equal(lab.pocRows, undefined);
 });
