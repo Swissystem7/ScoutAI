@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>מדיניות פרטיות — ScoutAI</title>
+  <meta name="description" content="מדיניות הפרטיות של ScoutAI: בלי חשבונות, בלי עוגיות, בלי פרסומות ובלי מכירת מידע. קבצים שלכם נקראים בדפדפן בלבד.">
+  <meta name="theme-color" content="#10281d">
+  <style>
+    :root{font-family:Arial,sans-serif;color:#17211b;background:#f3f6f1}*{box-sizing:border-box}
+    body{margin:0}.skip{position:absolute;inset-inline-start:-999px;top:8px;background:#fff;color:#10281d;padding:8px 12px;border-radius:8px;z-index:5}
+    .skip:focus{inset-inline-start:8px}.shell{max-width:820px;margin:auto;padding:24px}
+    .banner{background:#10281d;color:#fff;padding:16px;border-radius:14px;line-height:1.6}.banner a{color:#dff4e7;font-weight:700}
+    .card{background:#fff;border:1px solid #dbe4dc;border-radius:18px;padding:22px;margin-top:18px}h1,h2{margin-top:0}p,li{line-height:1.65}
+    a{color:#145c3d}nav a{display:inline-flex;align-items:center;min-height:44px;margin-inline-end:12px}
+    footer{color:#3d4a42;font-size:.9rem;margin:22px 0}:focus-visible{outline:3px solid #0b3d28;outline-offset:3px}
+  </style>
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.va('beforeSend',function(e){try{var u=new URL(e.url);Array.from(u.searchParams.keys()).forEach(function(k){if(k.indexOf('utm_')!==0)u.searchParams.delete(k)});u.hash='';e.url=u.toString()}catch(_){}return e});</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<a class="skip" href="#privacy">דלגו למדיניות</a>
+<main class="shell">
+  <div class="banner">
+    <nav aria-label="ניווט"><a href="index.html">המעבדה</a><a href="terms.html">תנאי שימוש</a><a href="licence.html">רישיון הנתונים</a><a href="basketball/">מעבדת כדורסל</a><a href="trap/">מלכודת הפיצ'רים</a><a href="offer.html">סדנה</a></nav>
+  </div>
+
+  <section class="card" id="privacy">
+    <h1>מדיניות פרטיות — ScoutAI</h1>
+    <p>עודכן: 21.12.2026. ScoutAI הוא כלי לימוד בדפדפן מבית Swissystem Studio (אבירן סויסה). הוא <strong>לא</strong> שירות סקאוטינג ו<strong>לא</strong> AI.</p>
+    <p>בקצרה: אין חשבונות, אין הרשמה, אין תשלום, אין פרסומות, אין עוגיות, ואיננו מוכרים או מעבירים מידע לאף אחד.</p>
+  </section>
+
+  <section class="card" id="on-device">
+    <h2>מה נשאר אצלכם במכשיר</h2>
+    <ul>
+      <li><strong>קבצים שאתם טוענים</strong> (CSV או JSON במצב «הביאו נתונים שלכם» ובמעבדת הכדורסל) נקראים בדפדפן בלבד. הם לא מועלים לשרת, לא נשמרים ולא משותפים.</li>
+      <li><strong>מצב המדד</strong> (משקלות, סף דקות, שחקן נבחר) נשמר בחלק שאחרי <code>#</code> בכתובת הדף. דפדפנים לא שולחים את החלק הזה לשרת.</li>
+      <li><strong>ייצוא</strong> (JSON, CSV, העתקה ללוח) נוצר במכשיר ונשאר אצלכם.</li>
+      <li><strong>מטמון לעבודה בלי רשת:</strong> אחרי ביקור ראשון הדפדפן שומר עותק של קבצי האתר עצמו (דפים, קוד, קובצי הנתונים הפתוחים ואייקונים) כדי שהמעבדה תיפתח גם בלי חיבור. אין בו מידע עליכם. אפשר למחוק אותו דרך «ניקוי נתוני אתר» בהגדרות הדפדפן.</li>
+      <li>האתר לא משתמש בעוגיות, ב-localStorage או במזהה משתמש.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="analytics">
+    <h2>מדידת שימוש בלי עוגיות</h2>
+    <p>בגרסה שמתארחת ב-Vercel פועל <strong>Vercel Web Analytics</strong>, כשהבעלים מפעיל אותו לפרויקט. הוא סופר ביקורים בלי עוגיות ובלי מידע אישי:</p>
+    <ul>
+      <li>נאספים: הדף שנפתח, האתר שממנו הגעתם, סוג המכשיר והדפדפן, מדינה משוערת, ופרמטרי קמפיין <code>utm_*</code> (למשל סריקת QR).</li>
+      <li>לפני השליחה הדף מוחק מהכתובת כל פרמטר שאינו <code>utm_*</code> ואת החלק שאחרי <code>#</code>, כך שטקסט חופשי מהכתובת לא נשלח.</li>
+      <li>אירועים: <code>qr_scan</code> (סריקת קוד QR), <code>pwa_prompt_shown</code> ו-<code>pwa_installed</code> (הצעת התקנה והתקנה). הם נושאים רק את שם האפליקציה.</li>
+      <li>לפי Vercel, מבקר מזוהה בגיבוב שמתאפס כל יום ולא נשמרת כתובת IP בנתוני המדידה.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="hosting">
+    <h2>אירוח</h2>
+    <p>האתר מוגש מ-Vercel (ועותק שלו גם מ-GitHub Pages). כמו כל שרת אינטרנט, ספק האירוח מקבל את נתוני הבקשה הטכניים (כתובת IP, סוג דפדפן) כדי להגיש את הדף, לפי מדיניות הפרטיות שלו. איננו משתמשים בהם כדי לזהות אתכם.</p>
+  </section>
+
+  <section class="card" id="children">
+    <h2>ילדים</h2>
+    <p>האתר לא אוסף מידע אישי מאף משתמש, בכל גיל, ואין בו צ'אט, פרסומות או רכישות.</p>
+  </section>
+
+  <section class="card" id="contact">
+    <h2>יצירת קשר ושינויים</h2>
+    <p>שאלות ובקשות: <a href="https://github.com/Swissystem7/swissystem7.github.io/issues">פתיחת Issue בגיטהאב של Swissystem Studio</a>. שינוי במדיניות יופיע בדף הזה עם תאריך עדכון חדש.</p>
+  </section>
+  <footer>ScoutAI · Swissystem Studio · <a href="index.html">חזרה למעבדה</a> · <a href="terms.html">תנאי שימוש</a> · <a href="licence.html">רישיון</a></footer>
+</main>
+</body>
+</html>
