@@ -33,6 +33,9 @@ function isExternal(ref) {
   return /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref);
 }
 
+// Served by the Vercel platform (Web Analytics), not a file in the repo. Only this one exact path is exempt.
+const PLATFORM_PATHS = new Set(['/_vercel/insights/script.js']);
+
 function resolveLocalTarget(page, ref) {
   const file = decodeURIComponent(ref.split(/[?#]/)[0]);
   let resolved = path.resolve(root, path.dirname(page), file);
@@ -60,7 +63,7 @@ test('every relative href/src on every page points to a file in the repo', () =>
   const broken = [];
   for (const page of PAGES) {
     for (const ref of refs(read(page))) {
-      if (!ref || ref.startsWith('#') || isExternal(ref) || ref.includes('${')) continue;
+      if (!ref || ref.startsWith('#') || isExternal(ref) || ref.includes('${') || PLATFORM_PATHS.has(ref)) continue;
       const resolved = resolveLocalTarget(page, ref);
       if (!fs.existsSync(resolved)) broken.push(`${page} -> ${ref}`);
     }

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>ScoutAI — מעבירים אתכם למעבדה</title>
+  <noscript><meta http-equiv="refresh" content="0;url=/?utm_source=qr&amp;utm_medium=print&amp;utm_campaign=scoutai-launch&amp;utm_content=qr-sticker"></noscript>
+  <style>
+    :root{font-family:Arial,sans-serif;color:#17211b;background:#f3f6f1}
+    body{margin:0;display:grid;place-items:center;min-height:100vh;padding:24px;box-sizing:border-box}
+    main{background:#fff;border:1px solid #dbe4dc;border-radius:18px;padding:22px;max-width:420px;text-align:center;line-height:1.65}
+    a{color:#145c3d;font-weight:700;display:inline-block;min-height:44px;padding:10px 0}
+  </style>
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.va('beforeSend',function(e){try{var u=new URL(e.url);Array.from(u.searchParams.keys()).forEach(function(k){if(k.indexOf('utm_')!==0)u.searchParams.delete(k)});u.hash='';e.url=u.toString()}catch(_){}return e});</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <main>
+    <h1>ScoutAI</h1>
+    <p>מעבדה לימודית לבניית מדד כדורגל שקוף. מעבירים אתכם לדף הראשי…</p>
+    <p><a id="go" href="/?utm_source=qr&amp;utm_medium=print&amp;utm_campaign=scoutai-launch&amp;utm_content=qr-sticker">לא עבר? לחצו כאן</a></p>
+  </main>
+  <script>
+    // One pageview of /go/scoutai-qr = one scan. qr_scan is a custom event; plans without events still count the pageview.
+    // Leave after ~500 ms, but not before the analytics script has loaded (or failed), and never later than 2 s.
+    (function () {
+      var target = '/?utm_source=qr&utm_medium=print&utm_campaign=scoutai-launch&utm_content=qr-sticker';
+      var left = false, waited = false, loaded = false;
+      function leave() { if (!left) { left = true; location.replace(target); } }
+      function maybeLeave() { if (waited && loaded) leave(); }
+      var tag = document.querySelector('script[src="/_vercel/insights/script.js"]');
+      function onDone() { setTimeout(function () { loaded = true; maybeLeave(); }, 150); }
+      if (tag) { tag.addEventListener('load', onDone); tag.addEventListener('error', onDone); } else { loaded = true; }
+      window.va('event', { name: 'qr_scan', data: { app: 'scoutai' } });
+      setTimeout(function () { waited = true; maybeLeave(); }, 500);
+      setTimeout(leave, 2000);
+    })();
+  </script>
+</body>
+</html>
