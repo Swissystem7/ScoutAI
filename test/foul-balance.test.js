@@ -12,8 +12,8 @@ test('foulBalance: counts committed fouls correctly', () => {
   assert.equal(result.length, 2);
   // player 2 has balance 0 (-2 vs 0), player 1 has balance -2 (-2 vs 0)
   // sorted by balance descending: 0 > -2, so player 2 first, then player 1 (or tie break by playerId)
-  const p1 = result.find(r => r.playerId === 1);
-  const p2 = result.find(r => r.playerId === 2);
+  const p1 = result.find((r) => r.playerId === 1);
+  const p2 = result.find((r) => r.playerId === 2);
   assert.equal(p1.committed, 2);
   assert.equal(p1.won, 0);
   assert.equal(p1.balance, -2);
@@ -52,13 +52,19 @@ test('foulBalance: handles negative balance correctly', () => {
 test('foulBalance: sorts by balance descending', () => {
   const events = [
     { playerId: 1, type: 'Foul Committed' }, // balance -1
-    { playerId: 2, type: 'Foul Won' },       // balance +1
+    { playerId: 2, type: 'Foul Won' }, // balance +1
     { playerId: 3, type: 'Foul Committed' },
-    { playerId: 3, type: 'Foul Committed' }  // balance -2
+    { playerId: 3, type: 'Foul Committed' } // balance -2
   ];
   const result = foulBalance(events);
-  assert.deepEqual(result.map(r => r.playerId), [2, 1, 3]);
-  assert.deepEqual(result.map(r => r.balance), [1, -1, -2]);
+  assert.deepEqual(
+    result.map((r) => r.playerId),
+    [2, 1, 3]
+  );
+  assert.deepEqual(
+    result.map((r) => r.balance),
+    [1, -1, -2]
+  );
 });
 
 test('foulBalance: breaks ties by playerId ascending when balance is equal', () => {
@@ -68,7 +74,10 @@ test('foulBalance: breaks ties by playerId ascending when balance is equal', () 
     { playerId: 15, type: 'Foul Won' }
   ];
   const result = foulBalance(events);
-  assert.deepEqual(result.map(r => r.playerId), [10, 15, 20]);
+  assert.deepEqual(
+    result.map((r) => r.playerId),
+    [10, 15, 20]
+  );
 });
 
 test('foulBalance: ignores events without playerId or with null/undefined playerId', () => {
