@@ -8,10 +8,7 @@
 function dribbleSuccess(events, opts = {}) {
   if (!Array.isArray(events)) return [];
 
-  const min =
-    typeof opts.minDribbles === 'number' && opts.minDribbles > 0
-      ? Math.floor(opts.minDribbles)
-      : 0;
+  const min = typeof opts.minDribbles === 'number' && opts.minDribbles > 0 ? Math.floor(opts.minDribbles) : 0;
 
   const map = new Map(); // playerId -> { dribbles, completed }
 
