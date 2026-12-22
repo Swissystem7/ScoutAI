@@ -83,7 +83,10 @@ test('archivedHandFedScore handles zero, numeric-string and non-object features'
 
 test('deriveRanking with a null spec ranks the sandbox roster by statScore only', () => {
   const view = Trap.deriveRanking(Trap.SANDBOX_PLAYERS, null);
-  assert.deepEqual(view.rows.map((row) => row.id), ['flash', 'box', 'am', 'fb', 'cb', 'dm', 'hold', 'st2']);
+  assert.deepEqual(
+    view.rows.map((row) => row.id),
+    ['flash', 'box', 'am', 'fb', 'cb', 'dm', 'hold', 'st2']
+  );
   assert.equal(view.rows[0].score, 86);
   assert.equal(view.rows[0].invented, 50);
   assert.equal(view.leader.id, 'flash');
@@ -120,9 +123,21 @@ test('rankRoster fills missing player fields with empty strings and invented 50'
 });
 
 test('rankRoster keeps input order for nameless ties and leaves frozen players untouched', () => {
-  const tied = Trap.rankRoster([{ id: 'b', statScore: 60 }, { id: 'a', statScore: 60 }], { weight: 0 });
-  assert.deepEqual(tied.map((row) => row.id), ['b', 'a']);
-  assert.deepEqual(tied.map((row) => row.rank), [1, 2]);
+  const tied = Trap.rankRoster(
+    [
+      { id: 'b', statScore: 60 },
+      { id: 'a', statScore: 60 }
+    ],
+    { weight: 0 }
+  );
+  assert.deepEqual(
+    tied.map((row) => row.id),
+    ['b', 'a']
+  );
+  assert.deepEqual(
+    tied.map((row) => row.rank),
+    [1, 2]
+  );
   const frozenPlayer = Object.freeze({ id: 'f', name: 'Eff', statScore: 5 });
   const frozenRows = Trap.rankRoster(Object.freeze([frozenPlayer]), { weight: 0 });
   assert.equal(frozenRows[0].rank, 1);
@@ -192,16 +207,28 @@ test('attachDeltas lets the last duplicate baseline win and matches missing ids'
 
 test('rankingSwings drops missing and NaN deltas and leaves input order untouched', () => {
   assert.deepEqual(Trap.rankingSwings([{ id: 'x' }]), []);
-  const mixed = Trap.rankingSwings([{ id: 'n', deltaRank: NaN }, { id: 'y', deltaRank: 3 }]);
-  assert.deepEqual(mixed.map((row) => row.id), ['y']);
+  const mixed = Trap.rankingSwings([
+    { id: 'n', deltaRank: NaN },
+    { id: 'y', deltaRank: 3 }
+  ]);
+  assert.deepEqual(
+    mixed.map((row) => row.id),
+    ['y']
+  );
   const input = [
     { id: 'a', deltaRank: 1 },
     { id: 'b', deltaRank: -5 },
     { id: 'c', deltaRank: 2 }
   ];
   const swings = Trap.rankingSwings(input);
-  assert.deepEqual(swings.map((row) => row.id), ['b', 'c', 'a']);
-  assert.deepEqual(input.map((row) => row.id), ['a', 'b', 'c']);
+  assert.deepEqual(
+    swings.map((row) => row.id),
+    ['b', 'c', 'a']
+  );
+  assert.deepEqual(
+    input.map((row) => row.id),
+    ['a', 'b', 'c']
+  );
 });
 
 test('atticConclusionHolds matches uppercase control names and needs every grinder above', () => {
@@ -217,18 +244,20 @@ test('atticConclusionHolds matches uppercase control names and needs every grind
     { role: 'grinder', score: 20 }
   ];
   assert.equal(Trap.atticConclusionHolds(controlMiddle), false);
-  const missingScore = [
-    { role: 'control', score: 10 },
-    { role: 'grinder', score: 20 },
-    { role: 'grinder' }
-  ];
+  const missingScore = [{ role: 'control', score: 10 }, { role: 'grinder', score: 20 }, { role: 'grinder' }];
   assert.equal(Trap.atticConclusionHolds(missingScore), false);
 });
 
 test('evaluateAtticWalkthrough with a null spec keeps the control first and not circular', () => {
   const view = Trap.evaluateAtticWalkthrough(null);
-  assert.deepEqual(view.rows.map((row) => row.id), ['flashy', 'kante', 'vardy']);
-  assert.deepEqual(view.rows.map((row) => row.score), [84, 42, 38]);
+  assert.deepEqual(
+    view.rows.map((row) => row.id),
+    ['flashy', 'kante', 'vardy']
+  );
+  assert.deepEqual(
+    view.rows.map((row) => row.score),
+    [84, 42, 38]
+  );
   assert.equal(view.holds, false);
   assert.equal(view.usedArchive, false);
   assert.equal(view.formulaDriven, false);
