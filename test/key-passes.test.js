@@ -89,9 +89,7 @@ test('non-array input: returns empty array for non-array input', () => {
 });
 
 test('inputs not mutated: does not mutate input events array or objects', () => {
-  const events = [
-    { playerId: 1, type: 'Pass', shotAssist: true, goalAssist: false }
-  ];
+  const events = [{ playerId: 1, type: 'Pass', shotAssist: true, goalAssist: false }];
   const copy = JSON.parse(JSON.stringify(events));
   keyPasses(events);
   assert.deepEqual(events, copy);
