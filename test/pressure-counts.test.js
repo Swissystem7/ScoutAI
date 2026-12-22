@@ -22,9 +22,7 @@ test('tracks last minute as largest finite minute', () => {
     { playerId: 10, type: 'Pressure', minute: 45 }
   ];
   const res = pressureCounts(events);
-  assert.deepEqual(res, [
-    { playerId: 10, pressures: 3, lastMinute: 89 }
-  ]);
+  assert.deepEqual(res, [{ playerId: 10, pressures: 3, lastMinute: 89 }]);
 });
 
 test('missing or non-finite minute gives null lastMinute when no valid minute exists', () => {
@@ -35,9 +33,7 @@ test('missing or non-finite minute gives null lastMinute when no valid minute ex
     { playerId: 5, type: 'Pressure', minute: Number.NaN }
   ];
   const res = pressureCounts(events);
-  assert.deepEqual(res, [
-    { playerId: 5, pressures: 4, lastMinute: null }
-  ]);
+  assert.deepEqual(res, [{ playerId: 5, pressures: 4, lastMinute: null }]);
 });
 
 test('ordering by pressures descending', () => {
@@ -78,9 +74,7 @@ test('non-pressure events are ignored', () => {
     { playerId: 1, type: 'Pass', minute: 20 }
   ];
   const res = pressureCounts(events);
-  assert.deepEqual(res, [
-    { playerId: 1, pressures: 1, lastMinute: 10 }
-  ]);
+  assert.deepEqual(res, [{ playerId: 1, pressures: 1, lastMinute: 10 }]);
 });
 
 test('missing playerId or non-object events are ignored', () => {
@@ -93,9 +87,7 @@ test('missing playerId or non-object events are ignored', () => {
     { playerId: 7, type: 'Pressure', minute: 40 }
   ];
   const res = pressureCounts(events);
-  assert.deepEqual(res, [
-    { playerId: 7, pressures: 1, lastMinute: 40 }
-  ]);
+  assert.deepEqual(res, [{ playerId: 7, pressures: 1, lastMinute: 40 }]);
 });
 
 test('non-array input returns empty array', () => {
