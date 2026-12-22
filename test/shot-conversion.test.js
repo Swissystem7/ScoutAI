@@ -50,7 +50,10 @@ test('3. tie breaks: conversion then shots then playerId ascending', () => {
   ];
   const res = shotConversion(events);
   assert.equal(res.length, 3);
-  assert.deepEqual(res.map((r) => r.playerId), [20, 5, 10]);
+  assert.deepEqual(
+    res.map((r) => r.playerId),
+    [20, 5, 10]
+  );
 });
 
 test('4. opts.minShots drops players with fewer shots', () => {
