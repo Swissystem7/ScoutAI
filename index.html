@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ScoutAI — מעבדת מדד שקופה</title>
   <meta name="description" content="כלי לימוד בדפדפן: בונים מדד כדורגל שקוף על נתוני StatsBomb Open Data ממונדיאל 2018, עם נוסחה גלויה. לא סקאוטינג, לא AI, לא למכירה.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:site_name" content="ScoutAI">
+  <meta property="og:title" content="ScoutAI — מעבדת מדד שקופה">
+  <meta property="og:description" content="כלי לימוד בדפדפן לבניית מדד כדורגל שקוף — לא AI ולא סקאוטינג">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ScoutAI — מעבדת מדד שקופה">
+  <meta name="twitter:description" content="כלי לימוד בדפדפן לבניית מדד כדורגל שקוף — לא AI ולא סקאוטינג">
   <style>
     :root{font-family:Arial,sans-serif;color:#17211b;background:#f3f6f1}*{box-sizing:border-box}
     body{margin:0}.skip{position:absolute;inset-inline-start:-999px;top:8px;background:#fff;color:#10281d;padding:8px 12px;border-radius:8px;z-index:5}
@@ -16,6 +24,7 @@
     .search-row{margin:14px 0 6px}.search-row label{margin:0 0 6px}.search-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.search-controls input{flex:1;min-width:220px}.search-controls button{margin-top:0}
     .notice{border-inline-start:4px solid #8a5a00;background:#fff6dd;padding:12px;color:#3d2e00}.actions button{margin-inline-end:8px}.status{min-height:1.5em;font-weight:700}
     .formula{font-size:.95rem;color:#0f3d26;margin:12px 0;font-weight:700}
+    #formulaLine{text-align:right}
     .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.95rem}caption{text-align:start;font-weight:700;padding:8px 0;color:#17211b}th,td{text-align:start;padding:10px 8px;border-bottom:1px solid #c5d0c6;vertical-align:top}
     th{font-size:.85rem;color:#2d3a32}tr:hover td,tr:hover th{background:#eef4ee}.muted{color:#3d4a42;font-size:.85rem}
     .sliders{display:grid;gap:12px;margin:16px 0}.slider-row{display:grid;grid-template-columns:220px 1fr 52px;gap:10px;align-items:center}
@@ -75,6 +84,7 @@
       th,td{padding:8px 6px}
       .card{padding:16px}
     }
+    @media(max-height:760px){.banner{position:static}}
   </style>
 </head>
 <body>
@@ -105,12 +115,14 @@
       <a href="#glossary">מילון</a>
       <a href="#byod">נתונים שלכם</a>
       <a href="trap/">מלכודת הפיצ'רים המשכנעים</a>
+      <a href="basketball/">מעבדת כדורסל</a>
       <a href="licence.html">רישיון</a>
       <a href="offer.html">סדנה</a>
     </nav>
   </aside>
 
   <section class="card" id="hero">
+    <p>ענף: <strong>כדורגל</strong> (הדף הזה) · <a href="basketball/">כדורסל — מעבדה על קובץ שלכם</a></p>
     <h1>ScoutAI — למדו לבנות מדד כדורגל שקוף</h1>
     <p>כלי לימוד בדפדפן על נתוני <span dir="ltr">StatsBomb Open Data</span> ממונדיאל 2018. <strong>לא</strong> סקאוטינג, <strong>לא</strong> AI, <strong>לא</strong> למכירה. הנוסחה גלויה כדי שאפשר להתווכח עליה:</p>
     <p class="formula">Impact = 0.4×Grit + 0.3×Involvement + 0.3×Clutch</p>
@@ -160,7 +172,7 @@
       </div>
     </div>
     <label class="toggle"><input id="normPos" type="checkbox"> נרמול לפי עמדה (אחוזון בתוך GK/DF/MF/FW)</label>
-    <p id="formulaLine" class="formula"></p>
+    <p id="formulaLine" class="formula" dir="ltr"></p>
     <p class="muted">Δ מול מדד הבסיס 40/30/30 בלי נרמול עמדה. שיתוף: המצב נשמר ב־hash של הכתובת — העתיקו מהדפדפן או בלחיצה.</p>
     <div class="actions">
       <button id="copyHash" class="secondary" type="button" title="העתיקו קישור ישיר עם הגדרות המדד הנוכחיות (hash מקומי)">העתיקו קישור למדד שלי</button>
@@ -1484,6 +1496,13 @@
     event.preventDefault();
     next.focus();
   });
+  // The step bars are rebuilt on every move, which drops keyboard focus. Put it back on the same
+  // button, or on the current step when that button is now disabled.
+  function refocusNav(nav, attr, token) {
+    const again = nav.querySelector('button[' + attr + '="' + token + '"]:not([disabled])') ||
+      nav.querySelector('[aria-current="step"]');
+    if (again) again.focus({ preventScroll: true });
+  }
   lessonNav.addEventListener('click', function (event) {
     const button = event.target.closest('button[data-step]');
     if (!button || button.disabled || !view) return;
@@ -1492,6 +1511,7 @@
     else if (token === 'prev') lessonIndex = Math.max(0, lessonIndex - 1);
     else lessonIndex = Number(token) || 0;
     renderLesson(view);
+    refocusNav(lessonNav, 'data-step', token);
   });
   document.getElementById('courseNav').addEventListener('click', function (event) {
     const button = event.target.closest('button[data-course]');
@@ -1504,6 +1524,7 @@
     else next = Number(token) || 0;
     document.getElementById('course').dataset.step = String(next);
     recompute();
+    refocusNav(document.getElementById('courseNav'), 'data-course', token);
     const lesson = ScoutAIDemo.CURRICULUM_LESSONS[next];
     const target = lesson && document.getElementById(lesson.section);
     if (target && target.scrollIntoView) target.scrollIntoView({ block: 'start' });

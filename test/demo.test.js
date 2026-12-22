@@ -202,14 +202,14 @@ test('createStore prepares players once and derive feeds table, lesson, and frag
   assert.equal(gritView.curriculum.length, 8);
 });
 
-test('loadLabSources fetches only the shipped event aggregate', async () => {
+test('loadLabSources fetches only the shipped event aggregate and the optional tactical summary', async () => {
   const calls = [];
   const fake = (path) => {
     calls.push(path);
     return Promise.resolve({ ok: true, json: () => Promise.resolve({ players: [] }) });
   };
   const lab = await loadLabSources(fake);
-  assert.deepEqual(calls, ['data/wc2018_event_aggregates.json']);
+  assert.deepEqual(calls.sort(), ['data/tactical_insights.json', 'data/wc2018_event_aggregates.json']);
   assert.ok(lab.store);
   assert.equal(lab.pocRows, undefined);
 });
@@ -889,4 +889,21 @@ test('event explorer exports its table as CSV with the score-fields filter and p
   assert.equal(createExplorerCsv(buildEventExplorer(null)).trim(), EXPLORER_CSV_COLUMNS.join(','));
   assert.match(html, /<button id="downloadExplorerCsv"[^>]*disabled/);
   assert.match(html, /id="explorerCsvStatus"[^>]*role="status"[^>]*aria-live="polite"/);
+});
+
+test('live formula line is laid out left-to-right so the first weight stays next to Grit', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /<p id="formulaLine" class="formula" dir="ltr"><\/p>/);
+});
+
+test('the source banner stops sticking on short screens such as a phone held sideways', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /@media\(max-height:760px\)\{\.banner\{position:static\}\}/);
+});
+
+test('lesson and course step bars keep keyboard focus after a move', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /function refocusNav\(nav, attr, token\)/);
+  assert.match(html, /refocusNav\(lessonNav, 'data-step', token\);/);
+  assert.match(html, /refocusNav\(document\.getElementById\('courseNav'\), 'data-course', token\);/);
 });
