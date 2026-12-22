@@ -12,9 +12,7 @@ test('third boundaries (defensive, middle, attacking)', () => {
     { playerId: 1, location: [120, 10] }
   ];
   const result = touchThirds(events);
-  assert.deepEqual(result, [
-    { playerId: 1, defensive: 2, middle: 2, attacking: 2, total: 6 }
-  ]);
+  assert.deepEqual(result, [{ playerId: 1, defensive: 2, middle: 2, attacking: 2, total: 6 }]);
 });
 
 test('counts per player with multiple players', () => {
@@ -38,9 +36,7 @@ test('custom pitch length', () => {
     { playerId: 1, location: [75, 10] }
   ];
   const result = touchThirds(events, 90);
-  assert.deepEqual(result, [
-    { playerId: 1, defensive: 1, middle: 1, attacking: 1, total: 3 }
-  ]);
+  assert.deepEqual(result, [{ playerId: 1, defensive: 1, middle: 1, attacking: 1, total: 3 }]);
 });
 
 test('x outside pitch ignored', () => {
@@ -50,9 +46,7 @@ test('x outside pitch ignored', () => {
     { playerId: 1, location: [10, 10] }
   ];
   const result = touchThirds(events);
-  assert.deepEqual(result, [
-    { playerId: 1, defensive: 1, middle: 0, attacking: 0, total: 1 }
-  ]);
+  assert.deepEqual(result, [{ playerId: 1, defensive: 1, middle: 0, attacking: 0, total: 1 }]);
 });
 
 test('invalid location ignored', () => {
@@ -66,9 +60,7 @@ test('invalid location ignored', () => {
     { playerId: 1, location: [50, 10] }
   ];
   const result = touchThirds(events);
-  assert.deepEqual(result, [
-    { playerId: 1, defensive: 0, middle: 1, attacking: 0, total: 1 }
-  ]);
+  assert.deepEqual(result, [{ playerId: 1, defensive: 0, middle: 1, attacking: 0, total: 1 }]);
 });
 
 test('sorted by playerId ascending', () => {
@@ -92,9 +84,7 @@ test('non-array input returns empty array', () => {
 });
 
 test('inputs not mutated', () => {
-  const events = [
-    { playerId: 1, location: [50, 10] }
-  ];
+  const events = [{ playerId: 1, location: [50, 10] }];
   const clone = JSON.parse(JSON.stringify(events));
   touchThirds(events, 120);
   assert.deepEqual(events, clone);
