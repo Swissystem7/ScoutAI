@@ -62,9 +62,7 @@ test('shipped rules produce the expected insights for a struggling midfielder', 
 });
 
 test('buildInsights returns at most 3 insights', () => {
-  const rules = [1, 2, 3, 4, 5].map((n) =>
-    makeRule(`rule-${n}`, n, [{ field: 'minutes', operator: 'gte', value: 1 }])
-  );
+  const rules = [1, 2, 3, 4, 5].map((n) => makeRule(`rule-${n}`, n, [{ field: 'minutes', operator: 'gte', value: 1 }]));
   const insights = TI.buildInsights({ minutes: 90 }, rules);
   assert.equal(insights.length, 3);
   assert.equal(TI.MAX_INSIGHTS, 3);
@@ -131,9 +129,7 @@ test('missing or non-numeric player fields make the condition false, not an erro
   assert.deepEqual(TI.buildInsights({ passAccuracy: '60' }, rules), []);
   assert.deepEqual(TI.buildInsights({ passAccuracy: Number.NaN }, rules), []);
   assert.deepEqual(TI.buildInsights({ passAccuracy: null }, rules), []);
-  assert.deepEqual(TI.buildInsights({ passAccuracy: 60 }, rules), [
-    { ruleId: 'passing', message: 'Low at 60' }
-  ]);
+  assert.deepEqual(TI.buildInsights({ passAccuracy: 60 }, rules), [{ ruleId: 'passing', message: 'Low at 60' }]);
 });
 
 test('invalid player input returns an empty array and never throws', () => {
@@ -172,9 +168,7 @@ test('message placeholders are filled only from whitelisted player fields', () =
   assert.equal(TI.isValidRule(sneaky), false);
   assert.deepEqual(TI.buildInsights({ minutes: 90, name: 'Noa' }, [sneaky]), []);
   const honest = makeRule('honest', 1, [{ field: 'minutes', operator: 'gte', value: 1 }], 'Played {minutes} minutes');
-  assert.deepEqual(TI.buildInsights({ minutes: 90 }, [honest]), [
-    { ruleId: 'honest', message: 'Played 90 minutes' }
-  ]);
+  assert.deepEqual(TI.buildInsights({ minutes: 90 }, [honest]), [{ ruleId: 'honest', message: 'Played 90 minutes' }]);
 });
 
 test('eq, ne and in operators match string fields such as position', () => {
