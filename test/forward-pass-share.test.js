@@ -7,7 +7,7 @@ test('forwardPassShare computes forward pass share correctly', () => {
     { playerId: 10, type: 'Pass', start: [10, 20], end: [30, 25] }, // forward
     { playerId: 10, type: 'Pass', start: [40, 20], end: [35, 25] }, // not forward
     { playerId: 10, type: 'Pass', start: [30, 25], end: [50, 30] }, // forward
-    { playerId: 20, type: 'Pass', start: [50, 50], end: [40, 50] }  // backward
+    { playerId: 20, type: 'Pass', start: [50, 50], end: [40, 50] } // backward
   ];
 
   const result = forwardPassShare(events);
@@ -18,23 +18,15 @@ test('forwardPassShare computes forward pass share correctly', () => {
 });
 
 test('sideways pass (end[0] === start[0]) is not considered forward', () => {
-  const events = [
-    { playerId: 1, type: 'Pass', start: [50, 20], end: [50, 40] }
-  ];
+  const events = [{ playerId: 1, type: 'Pass', start: [50, 20], end: [50, 40] }];
   const result = forwardPassShare(events);
-  assert.deepEqual(result, [
-    { playerId: 1, passes: 1, forward: 0, forwardShare: 0 }
-  ]);
+  assert.deepEqual(result, [{ playerId: 1, passes: 1, forward: 0, forwardShare: 0 }]);
 });
 
 test('backward pass (end[0] < start[0]) is not considered forward', () => {
-  const events = [
-    { playerId: 2, type: 'Pass', start: [60, 20], end: [40, 40] }
-  ];
+  const events = [{ playerId: 2, type: 'Pass', start: [60, 20], end: [40, 40] }];
   const result = forwardPassShare(events);
-  assert.deepEqual(result, [
-    { playerId: 2, passes: 1, forward: 0, forwardShare: 0 }
-  ]);
+  assert.deepEqual(result, [{ playerId: 2, passes: 1, forward: 0, forwardShare: 0 }]);
 });
 
 test('rounding forward share to 3 decimals', () => {
@@ -56,9 +48,7 @@ test('invalid coordinates or non-Pass types are ignored', () => {
     { type: 'Pass', start: [10, 10], end: [20, 20] } // missing playerId
   ];
   const result = forwardPassShare(events);
-  assert.deepEqual(result, [
-    { playerId: 1, passes: 1, forward: 1, forwardShare: 1 }
-  ]);
+  assert.deepEqual(result, [{ playerId: 1, passes: 1, forward: 1, forwardShare: 1 }]);
 });
 
 test('results are sorted by playerId ascending', () => {
@@ -81,9 +71,7 @@ test('non-array input returns empty array', () => {
 });
 
 test('inputs are not mutated', () => {
-  const events = [
-    { playerId: 1, type: 'Pass', start: [10, 10], end: [20, 20] }
-  ];
+  const events = [{ playerId: 1, type: 'Pass', start: [10, 10], end: [20, 20] }];
   const clone = JSON.parse(JSON.stringify(events));
   forwardPassShare(events);
   assert.deepEqual(events, clone);
