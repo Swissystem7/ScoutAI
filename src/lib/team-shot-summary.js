@@ -7,7 +7,7 @@
  * Non‑array input returns an empty array.
  */
 
-function finiteNumber (value) {
+function finiteNumber(value) {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
@@ -16,7 +16,7 @@ function finiteNumber (value) {
  * @param {unknown} events
  * @returns {{team:string,shots:number,goals:number,xg:number}[]}
  */
-function teamShotSummary (events) {
+function teamShotSummary(events) {
   if (!Array.isArray(events)) return [];
 
   const map = new Map(); // team -> {shots, goals, xg}

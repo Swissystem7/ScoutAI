@@ -40,7 +40,10 @@ test('teams are sorted alphabetically', () => {
     { team: 'A', type: 'Shot', outcome: 'Goal', xg: 0.2 }
   ];
   const res = teamShotSummary(events);
-  assert.deepStrictEqual(res.map(r => r.team), ['A', 'Z']);
+  assert.deepStrictEqual(
+    res.map((r) => r.team),
+    ['A', 'Z']
+  );
 });
 
 test('ignore events with missing or empty team', () => {
