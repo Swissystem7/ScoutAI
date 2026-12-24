@@ -25,7 +25,7 @@ function teamSwitchCounts(events) {
     counts.set(name, (counts.get(name) || 0) + 1);
   }
 
-  const result = Array.from(counts, ([team, switches]) => ({team, switches}));
+  const result = Array.from(counts, ([team, switches]) => ({ team, switches }));
   result.sort((a, b) => {
     if (b.switches !== a.switches) return b.switches - a.switches;
     return a.team.localeCompare(b.team);
