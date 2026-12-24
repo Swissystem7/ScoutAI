@@ -23,9 +23,7 @@ test('non-interception ignored', () => {
     { playerId: 'p2', type: 'Interception' }
   ];
 
-  assert.deepEqual(playerInterceptionCounts(events), [
-    { playerId: 'p2', interceptions: 1 }
-  ]);
+  assert.deepEqual(playerInterceptionCounts(events), [{ playerId: 'p2', interceptions: 1 }]);
 });
 
 test('missing playerId ignored', () => {
@@ -37,9 +35,7 @@ test('missing playerId ignored', () => {
     { playerId: 'p1', type: 'Interception' }
   ];
 
-  assert.deepEqual(playerInterceptionCounts(events), [
-    { playerId: 'p1', interceptions: 1 }
-  ]);
+  assert.deepEqual(playerInterceptionCounts(events), [{ playerId: 'p1', interceptions: 1 }]);
 });
 
 test('ordering and ties', () => {
@@ -66,9 +62,7 @@ test('single player', () => {
     { playerId: 'p1', type: 'Interception' }
   ];
 
-  assert.deepEqual(playerInterceptionCounts(events), [
-    { playerId: 'p1', interceptions: 2 }
-  ]);
+  assert.deepEqual(playerInterceptionCounts(events), [{ playerId: 'p1', interceptions: 2 }]);
 });
 
 test('empty input', () => {
