@@ -16,17 +16,13 @@ test('headed shots per team', () => {
 });
 
 test('non-shot ignored', () => {
-  const events = [
-    { type: { name: 'Pass' }, team: { name: 'Team A' }, shot: { body_part: { name: 'Head' } } }
-  ];
+  const events = [{ type: { name: 'Pass' }, team: { name: 'Team A' }, shot: { body_part: { name: 'Head' } } }];
   const res = teamHeaderCounts(events);
   assert.deepEqual(res, []);
 });
 
 test('non-head shot ignored', () => {
-  const events = [
-    { type: { name: 'Shot' }, team: { name: 'Team A' }, shot: { body_part: { name: 'Foot' } } }
-  ];
+  const events = [{ type: { name: 'Shot' }, team: { name: 'Team A' }, shot: { body_part: { name: 'Foot' } } }];
   const res = teamHeaderCounts(events);
   assert.deepEqual(res, []);
 });
@@ -68,9 +64,7 @@ test('non-array input', () => {
 });
 
 test('inputs not mutated', () => {
-  const events = [
-    { type: { name: 'Shot' }, team: { name: 'Team A' }, shot: { body_part: { name: 'Head' } } }
-  ];
+  const events = [{ type: { name: 'Shot' }, team: { name: 'Team A' }, shot: { body_part: { name: 'Head' } } }];
   const clone = JSON.parse(JSON.stringify(events));
   teamHeaderCounts(events);
   assert.deepEqual(events, clone);

@@ -26,9 +26,7 @@ function typeName(event) {
 
 function teamName(event) {
   if (typeof event.team === 'string' && event.team) return event.team;
-  return isObject(event.team) && typeof event.team.name === 'string' && event.team.name
-    ? event.team.name
-    : null;
+  return isObject(event.team) && typeof event.team.name === 'string' && event.team.name ? event.team.name : null;
 }
 
 function bodyPartName(event) {
