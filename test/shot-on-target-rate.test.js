@@ -8,9 +8,7 @@ test('basic on‑target counting (Goal and Saved)', () => {
     { playerId: 1, type: 'Shot', outcome: 'Saved' }
   ];
   const res = shotOnTargetRate(events);
-  assert.deepStrictEqual(res, [
-    { playerId: 1, shots: 2, onTarget: 2, rate: 1 }
-  ]);
+  assert.deepStrictEqual(res, [{ playerId: 1, shots: 2, onTarget: 2, rate: 1 }]);
 });
 
 test('off‑target shots are counted but not on‑target', () => {
@@ -19,9 +17,7 @@ test('off‑target shots are counted but not on‑target', () => {
     { playerId: 2, type: 'Shot', outcome: 'Goal' }
   ];
   const res = shotOnTargetRate(events);
-  assert.deepStrictEqual(res, [
-    { playerId: 2, shots: 2, onTarget: 1, rate: 0.5 }
-  ]);
+  assert.deepStrictEqual(res, [{ playerId: 2, shots: 2, onTarget: 1, rate: 0.5 }]);
 });
 
 test('non‑shot events are ignored', () => {
@@ -30,9 +26,7 @@ test('non‑shot events are ignored', () => {
     { playerId: 3, type: 'Shot', outcome: 'Saved' }
   ];
   const res = shotOnTargetRate(events);
-  assert.deepStrictEqual(res, [
-    { playerId: 3, shots: 1, onTarget: 1, rate: 1 }
-  ]);
+  assert.deepStrictEqual(res, [{ playerId: 3, shots: 1, onTarget: 1, rate: 1 }]);
 });
 
 test('rate rounding to three decimals', () => {
@@ -43,9 +37,7 @@ test('rate rounding to three decimals', () => {
   ];
   const res = shotOnTargetRate(events);
   // 1 on‑target / 3 shots = 0.33333… rounded to 0.333
-  assert.deepStrictEqual(res, [
-    { playerId: 4, shots: 3, onTarget: 1, rate: 0.333 }
-  ]);
+  assert.deepStrictEqual(res, [{ playerId: 4, shots: 3, onTarget: 1, rate: 0.333 }]);
 });
 
 test('sorting by shots descending then playerId ascending', () => {

@@ -56,4 +56,3 @@ function shotOnTargetRate(events) {
 }
 
 module.exports = { shotOnTargetRate };
-
