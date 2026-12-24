@@ -20,9 +20,7 @@ test('non-shot events are ignored', () => {
     { playerId: 'p1', type: 'Pressure', bodyPart: 'Head' },
     { playerId: 'p1', type: 'Shot', bodyPart: 'Head' }
   ];
-  assert.deepEqual(playerHeaderCounts(events), [
-    { playerId: 'p1', headers: 1 }
-  ]);
+  assert.deepEqual(playerHeaderCounts(events), [{ playerId: 'p1', headers: 1 }]);
 });
 
 test('non-head shots are ignored', () => {
@@ -32,9 +30,7 @@ test('non-head shots are ignored', () => {
     { playerId: 'p1', type: 'Shot', bodyPart: 'Chest' },
     { playerId: 'p1', type: 'Shot', bodyPart: 'Head' }
   ];
-  assert.deepEqual(playerHeaderCounts(events), [
-    { playerId: 'p1', headers: 1 }
-  ]);
+  assert.deepEqual(playerHeaderCounts(events), [{ playerId: 'p1', headers: 1 }]);
 });
 
 test('missing or invalid playerId is ignored', () => {
@@ -46,9 +42,7 @@ test('missing or invalid playerId is ignored', () => {
     { playerId: NaN, type: 'Shot', bodyPart: 'Head' },
     { playerId: 'p1', type: 'Shot', bodyPart: 'Head' }
   ];
-  assert.deepEqual(playerHeaderCounts(events), [
-    { playerId: 'p1', headers: 1 }
-  ]);
+  assert.deepEqual(playerHeaderCounts(events), [{ playerId: 'p1', headers: 1 }]);
 });
 
 test('sorting order: headers descending then playerId ascending', () => {
