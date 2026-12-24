@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
@@ -13,16 +11,19 @@ test('DRB-only file warns rebounds are computed from defensive rebounds alone', 
   const parsed = parse('Player,Team,MP,DRB,PTS\nA,X,500,200,400\nB,Y,600,250,500\n');
   assert.equal(parsed.ok, true);
   assert.equal(parsed.players.length, 2);
-  assert.ok(parsed.warnings.some(w => w.includes('ולא TRB')));
-  assert.ok(parsed.warnings.some(w => w.includes('מחושב מריבאונד הגנה בלבד')));
+  assert.ok(parsed.warnings.some((w) => w.includes('ולא TRB')));
+  assert.ok(parsed.warnings.some((w) => w.includes('מחושב מריבאונד הגנה בלבד')));
 });
 
 test('same player name on same team warns and keeps every row', () => {
   const parsed = parse('Player,Team,MP,PTS\nA,X,500,200\nA,X,400,150\nB,Y,600,300\n');
   assert.equal(parsed.ok, true);
   assert.equal(parsed.players.length, 3);
-  assert.deepEqual(parsed.players.map(p => p.name), ['A', 'A', 'B']);
-  const dup = parsed.warnings.filter(w => w.includes('שם שחקן חוזר באותה קבוצה'));
+  assert.deepEqual(
+    parsed.players.map((p) => p.name),
+    ['A', 'A', 'B']
+  );
+  const dup = parsed.warnings.filter((w) => w.includes('שם שחקן חוזר באותה קבוצה'));
   assert.equal(dup.length, 1);
   assert.ok(dup[0].includes('A'));
 });
@@ -30,14 +31,17 @@ test('same player name on same team warns and keeps every row', () => {
 test('same player name on different teams does not warn about duplicates', () => {
   const parsed = parse('Player,Team,MP,PTS\nA,X,500,200\nA,Y,400,150\n');
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.warnings.some(w => w.includes('שם שחקן חוזר באותה קבוצה')), false);
+  assert.equal(
+    parsed.warnings.some((w) => w.includes('שם שחקן חוזר באותה קבוצה')),
+    false
+  );
 });
 
 test('three rows for same name and team still warn once', () => {
   const parsed = parse('Player,Team,MP,PTS\nA,X,500,200\nA,X,400,150\nA,X,300,100\nB,Y,600,300\n');
   assert.equal(parsed.ok, true);
   assert.equal(parsed.players.length, 4);
-  const dup = parsed.warnings.filter(w => w.includes('שם שחקן חוזר באותה קבוצה'));
+  const dup = parsed.warnings.filter((w) => w.includes('שם שחקן חוזר באותה קבוצה'));
   assert.equal(dup.length, 1);
 });
 
@@ -54,8 +58,8 @@ test('per-game rows without G stay per-game while others become totals', () => {
   assert.equal(parsed.players[2].games, 0);
   assert.equal(parsed.players[2].minutes, 12);
   assert.equal(parsed.players[2].points, 6);
-  assert.ok(parsed.warnings.some(w => w.includes('בלי מספר משחקים (G) ולכן נשארו כממוצע למשחק')));
-  assert.ok(parsed.warnings.some(w => w.includes('B, C')));
+  assert.ok(parsed.warnings.some((w) => w.includes('בלי מספר משחקים (G) ולכן נשארו כממוצע למשחק')));
+  assert.ok(parsed.warnings.some((w) => w.includes('B, C')));
 });
 
 test('per-game file where every row has G does not warn about missing G', () => {
@@ -64,7 +68,10 @@ test('per-game file where every row has G does not warn about missing G', () => 
   assert.equal(parsed.perGame, true);
   assert.equal(parsed.players[1].minutes, 100);
   assert.equal(parsed.players[1].points, 40);
-  assert.equal(parsed.warnings.some(w => w.includes('בלי מספר משחקים')), false);
+  assert.equal(
+    parsed.warnings.some((w) => w.includes('בלי מספר משחקים')),
+    false
+  );
 });
 
 test('aggregateGameLines sums extra columns across games per player', () => {
@@ -91,9 +98,7 @@ test('aggregateGameLines creates extra on a later game when first game has none'
 
 test('aggregateGameLines handles empty input, zero minutes and null extra', () => {
   assert.deepEqual(BB.aggregateGameLines([]), []);
-  const out = BB.aggregateGameLines([
-    { name: 'A', team: 'X', round: 1, minutes: 0, points: 0, extra: { Touches: 4 } }
-  ]);
+  const out = BB.aggregateGameLines([{ name: 'A', team: 'X', round: 1, minutes: 0, points: 0, extra: { Touches: 4 } }]);
   assert.deepEqual(out, [
     { name: 'A', games: 0, team: 'X', minutes: 0, points: 0, extra: { Touches: 4 }, teamCount: 1 }
   ]);
@@ -113,7 +118,7 @@ test('positionGroup falls back to word matching when no code token matches', () 
   assert.equal(BB.positionGroup('כנף'), 'F');
 });
 
-test('positionGroup returns OT for unmatched, empty and null inputs', () => {
+test('positionGroup returns the fallback group for unmatched, empty and null inputs', () => {
   assert.equal(BB.positionGroup('Unknown'), 'OT');
   assert.equal(BB.positionGroup('MVP'), 'OT');
   assert.equal(BB.positionGroup('123'), 'OT');
@@ -153,9 +158,9 @@ test('assignFolds uses team folds at four teams and falls back for unknown teams
   ];
   const split = BB.assignFolds(rows);
   assert.equal(split.by, 'team');
-  const folds = rows.map(r => split.fold(r));
-  assert.equal(folds.filter(f => f === 'train').length, 2);
-  assert.equal(folds.filter(f => f === 'test').length, 2);
+  const folds = rows.map((r) => split.fold(r));
+  assert.equal(folds.filter((f) => f === 'train').length, 2);
+  assert.equal(folds.filter((f) => f === 'test').length, 2);
   assert.equal(split.fold({ team: 'Alpha', id: 'whatever' }), split.fold({ team: 'Alpha', id: 'other' }));
   assert.equal(split.fold({ team: 'Unknown', id: 'A' }), 'train');
   assert.equal(split.fold({ team: 'TOT', id: 'B' }), 'test');
