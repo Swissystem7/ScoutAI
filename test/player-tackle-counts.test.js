@@ -30,11 +30,7 @@ test('ignores non‑tackle events', () => {
 
 // 3. Events missing playerId are ignored
 test('ignores events without playerId', () => {
-  const events = [
-    { type: 'Tackle' },
-    { playerId: null, type: 'Tackle' },
-    { playerId: undefined, type: 'Tackle' }
-  ];
+  const events = [{ type: 'Tackle' }, { playerId: null, type: 'Tackle' }, { playerId: undefined, type: 'Tackle' }];
   const result = playerTackleCounts(events);
   assert.deepStrictEqual(result, []);
 });
