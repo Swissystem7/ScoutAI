@@ -31,9 +31,7 @@ test('ignores events with missing or empty team', () => {
     { team: null, type: 'Ball Receipt' },
     { team: 'Team C', type: 'Ball Receipt' }
   ];
-  assert.deepStrictEqual(teamBallReceiptCounts(events), [
-    { team: 'Team C', receipts: 1 }
-  ]);
+  assert.deepStrictEqual(teamBallReceiptCounts(events), [{ team: 'Team C', receipts: 1 }]);
 });
 
 test('sorts by receipts descending then team name ascending on ties', () => {
@@ -55,9 +53,7 @@ test('handles a single team correctly', () => {
     { team: 'Solo', type: 'Ball Receipt' },
     { team: 'Solo', type: 'Ball Receipt (Own)' }
   ];
-  assert.deepStrictEqual(teamBallReceiptCounts(events), [
-    { team: 'Solo', receipts: 2 }
-  ]);
+  assert.deepStrictEqual(teamBallReceiptCounts(events), [{ team: 'Solo', receipts: 2 }]);
 });
 
 test('returns empty array for empty input array', () => {
