@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
@@ -13,12 +11,18 @@ test('duplicate prepared ids get #2/#3 suffixes; distinct teams do not', () => {
   const store = BB.createBasketballStore({
     players: [player('A', 'X'), player('A', 'X'), player('A', 'X'), player('A', 'Y'), player('B', undefined)]
   });
-  assert.deepEqual(store.players.map((p) => p.id), ['A|X', 'A|X#2', 'A|X#3', 'A|Y', 'B|']);
+  assert.deepEqual(
+    store.players.map((p) => p.id),
+    ['A|X', 'A|X#2', 'A|X#3', 'A|Y', 'B|']
+  );
 });
 
 test('a suffixed id that collides with a literal team keeps suffixing', () => {
   const store = BB.createBasketballStore({ players: [player('A', 'X'), player('A', 'X'), player('A', 'X#2')] });
-  assert.deepEqual(store.players.map((p) => p.id), ['A|X', 'A|X#2', 'A|X#2#2']);
+  assert.deepEqual(
+    store.players.map((p) => p.id),
+    ['A|X', 'A|X#2', 'A|X#2#2']
+  );
 });
 
 test('empty and null stores are empty, and derive reports no outcome-driven checks', () => {
@@ -28,7 +32,10 @@ test('empty and null stores are empty, and derive reports no outcome-driven chec
     assert.deepEqual(store.outcomes, []);
     assert.deepEqual(store.lines, []);
     assert.equal(store.gameLog, null);
-    assert.deepEqual(store.features.map((f) => f.id), ['panim']);
+    assert.deepEqual(
+      store.features.map((f) => f.id),
+      ['panim']
+    );
   }
   const d = BB.createBasketballStore(null).derive();
   assert.deepEqual(d.rows, []);
@@ -43,13 +50,19 @@ test('empty and null stores are empty, and derive reports no outcome-driven chec
 test('extra lines with no numeric value on any player are dropped from the store', () => {
   const bare = BB.createBasketballStore({ players: [player('A', 'X')], lines: ['Ghost'] });
   assert.deepEqual(bare.lines, []);
-  assert.deepEqual(bare.features.map((f) => f.id), ['panim']);
+  assert.deepEqual(
+    bare.features.map((f) => f.id),
+    ['panim']
+  );
   const withExtra = BB.createBasketballStore({
     players: [player('A', 'X', { extra: { Touches: 5 } }), player('B', 'X')],
     lines: ['Touches', 'Ghost']
   });
   assert.deepEqual(withExtra.lines, ['Touches']);
-  assert.deepEqual(withExtra.features.map((f) => f.id), ['x:Touches', 'panim']);
+  assert.deepEqual(
+    withExtra.features.map((f) => f.id),
+    ['x:Touches', 'panim']
+  );
   assert.ok(withExtra.outcomes.some((o) => o.id === 'x:Touches' && o.extra === true));
 });
 
@@ -83,11 +96,17 @@ test('validateMetric on empty, all-missing and null-outcome inputs reports zero 
   assert.equal(empty.test.n, 0);
   assert.equal(empty.test.rho, null);
 
-  const missing = BB.validateMetric([0, 1, 2].map((i) => scoredRow(i, { plusMinus: null })), 'plusMinus');
+  const missing = BB.validateMetric(
+    [0, 1, 2].map((i) => scoredRow(i, { plusMinus: null })),
+    'plusMinus'
+  );
   assert.equal(missing.withoutOutcome, 3);
   assert.equal(missing.train.n + missing.test.n, 0);
 
-  const nullOutcome = BB.validateMetric([0, 1].map((i) => scoredRow(i, { plusMinus: 5 })), null);
+  const nullOutcome = BB.validateMetric(
+    [0, 1].map((i) => scoredRow(i, { plusMinus: 5 })),
+    null
+  );
   assert.equal(nullOutcome.withoutOutcome, 2);
   assert.equal(nullOutcome.outcomeLabel, null);
   assert.equal(nullOutcome.leaky, false);
@@ -104,11 +123,7 @@ test('validateMetric reads an extra-column outcome from row.extra and counts the
 
 test('derive().validation.withoutOutcome counts a player missing the outcome field', () => {
   const store = BB.createBasketballStore({
-    players: [
-      player('A', 'X', { plusMinus: 10 }),
-      player('B', 'X'),
-      player('C', 'X', { plusMinus: -5 })
-    ]
+    players: [player('A', 'X', { plusMinus: 10 }), player('B', 'X'), player('C', 'X', { plusMinus: -5 })]
   });
   const d = store.derive({ outcomeId: 'plusMinus' });
   assert.equal(d.rows.length, 3);
