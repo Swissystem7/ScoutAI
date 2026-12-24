@@ -69,9 +69,7 @@ test('non-array input returns empty array', () => {
 });
 
 test('inputs are not mutated', () => {
-  const events = [
-    { type: { name: 'Pass' }, team: { name: 'Alpha' }, switch: true }
-  ];
+  const events = [{ type: { name: 'Pass' }, team: { name: 'Alpha' }, switch: true }];
   const clone = JSON.parse(JSON.stringify(events));
   SC.switchCounts(events);
   assert.deepEqual(events, clone);
@@ -87,7 +85,5 @@ test('malformed event structures do not throw and are handled safely', () => {
     { type: { name: 'Pass' }, team: { name: 'Alpha' }, switch: true }
   ];
   const res = SC.switchCounts(events);
-  assert.deepEqual(res, [
-    { team: 'Alpha', switches: 1 }
-  ]);
+  assert.deepEqual(res, [{ team: 'Alpha', switches: 1 }]);
 });

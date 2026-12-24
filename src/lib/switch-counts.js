@@ -19,9 +19,7 @@ function typeName(event) {
 }
 
 function teamName(event) {
-  return isObject(event.team) && typeof event.team.name === 'string' && event.team.name
-    ? event.team.name
-    : null;
+  return isObject(event.team) && typeof event.team.name === 'string' && event.team.name ? event.team.name : null;
 }
 
 /**
