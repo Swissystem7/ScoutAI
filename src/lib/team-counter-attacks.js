@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Pure counter-attack possession counter per team.
  *
