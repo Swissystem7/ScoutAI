@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Pure computation of backward pass share per team from match event data.
  *

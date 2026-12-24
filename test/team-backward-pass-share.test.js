@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { teamBackwardPassShare } = require('../src/lib/team-backward-pass-share.js');
@@ -87,14 +85,7 @@ test('normalises numeric team ids and merges trimmed string equivalents', () => 
 });
 
 test('ignores null and non-object records', () => {
-  const events = [
-    null,
-    undefined,
-    'pass',
-    42,
-    true,
-    { team: 'Liverpool', type: 'pass', startX: 70, endX: 50 }
-  ];
+  const events = [null, undefined, 'pass', 42, true, { team: 'Liverpool', type: 'pass', startX: 70, endX: 50 }];
 
   assert.deepEqual(teamBackwardPassShare(events), [
     { team: 'Liverpool', passes: 1, backwardPasses: 1, backwardShare: 1 }
@@ -114,9 +105,7 @@ test('ignores events whose team is empty after trim or invalid', () => {
     { team: '  Milan  ', type: 'pass', startX: 60, endX: 40 }
   ];
 
-  assert.deepEqual(teamBackwardPassShare(events), [
-    { team: 'Milan', passes: 1, backwardPasses: 1, backwardShare: 1 }
-  ]);
+  assert.deepEqual(teamBackwardPassShare(events), [{ team: 'Milan', passes: 1, backwardPasses: 1, backwardShare: 1 }]);
 });
 
 test('orders by backwardShare descending and breaks ties by team ascending', () => {
