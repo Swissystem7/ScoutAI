@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { playerLongPassShare } = require('../src/lib/player-long-pass-share.js');
@@ -85,14 +83,7 @@ test('numeric player is normalised to a string', () => {
 });
 
 test('null and non-object records are ignored', () => {
-  const events = [
-    null,
-    undefined,
-    'not-an-object',
-    42,
-    true,
-    { player: 'Alice', type: 'pass', length: 35 }
-  ];
+  const events = [null, undefined, 'not-an-object', 42, true, { player: 'Alice', type: 'pass', length: 35 }];
 
   assert.deepEqual(playerLongPassShare(events), [{ player: 'Alice', passes: 1, longPasses: 1, longShare: 1 }]);
 });

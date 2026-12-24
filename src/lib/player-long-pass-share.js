@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Long pass share per player.
  *
