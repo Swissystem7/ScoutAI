@@ -46,7 +46,10 @@ test('sorting by crosses descending then playerId ascending', () => {
   const res = crossAccuracy(events);
   // player 1: 2 crosses, player 2: 2 crosses, player 3: 1 cross
   // player 1 and 2 have same crosses, order by playerId ascending (1 then 2)
-  assert.deepEqual(res.map(r => r.playerId), [1, 2, 3]);
+  assert.deepEqual(
+    res.map((r) => r.playerId),
+    [1, 2, 3]
+  );
 });
 
 test('non‑array input returns empty array', () => {
