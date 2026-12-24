@@ -1,8 +1,6 @@
 /* eslint-disable strict */
 // @ts-nocheck
 
-'use strict';
-
 /**
  * Count long‑ball events per player.
  *

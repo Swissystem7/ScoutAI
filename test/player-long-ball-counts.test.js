@@ -36,11 +36,7 @@ test('ignores events with other types', () => {
 });
 
 test('ignores events missing a valid player', () => {
-  const events = [
-    { player: '', type: 'long-ball' },
-    { type: 'long-ball' },
-    { player: 'Dana', type: 'long-ball' }
-  ];
+  const events = [{ player: '', type: 'long-ball' }, { type: 'long-ball' }, { player: 'Dana', type: 'long-ball' }];
   const expected = [{ player: 'Dana', longBalls: 1 }];
   assert.deepStrictEqual(playerLongBallCounts(events), expected);
 });
