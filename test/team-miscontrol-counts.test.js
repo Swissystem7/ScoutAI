@@ -25,11 +25,7 @@ test('ignores non‑miscontrol types', () => {
 });
 
 test('ignores events without a valid team', () => {
-  const events = [
-    { team: '', type: 'Miscontrol' },
-    { type: 'Miscontrol' },
-    { team: null, type: 'Miscontrol' }
-  ];
+  const events = [{ team: '', type: 'Miscontrol' }, { type: 'Miscontrol' }, { team: null, type: 'Miscontrol' }];
   assert.deepStrictEqual(teamMiscontrolCounts(events), []);
 });
 
@@ -55,9 +51,7 @@ test('single team', () => {
     { team: 'Solo', type: 'Miscontrol' },
     { team: 'Solo', type: 'Miscontrol' }
   ];
-  assert.deepStrictEqual(teamMiscontrolCounts(events), [
-    { team: 'Solo', miscontrols: 2 }
-  ]);
+  assert.deepStrictEqual(teamMiscontrolCounts(events), [{ team: 'Solo', miscontrols: 2 }]);
 });
 
 test('empty input array returns empty array', () => {
