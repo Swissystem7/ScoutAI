@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Pure aggregation of fouls won per team from match events.
  *

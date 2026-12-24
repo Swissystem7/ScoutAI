@@ -43,9 +43,7 @@ test('ignores events with types other than foul-won', () => {
     { team: 'Team B', type: 'foul-won' }
   ];
 
-  assert.deepEqual(teamFoulWonCounts(events), [
-    { team: 'Team B', foulsWon: 1 }
-  ]);
+  assert.deepEqual(teamFoulWonCounts(events), [{ team: 'Team B', foulsWon: 1 }]);
 });
 
 test('ignores events with missing, empty, whitespace-only, or non-string team', () => {
@@ -59,9 +57,7 @@ test('ignores events with missing, empty, whitespace-only, or non-string team', 
     { team: 'Team A', type: 'foul-won' }
   ];
 
-  assert.deepEqual(teamFoulWonCounts(events), [
-    { team: 'Team A', foulsWon: 1 }
-  ]);
+  assert.deepEqual(teamFoulWonCounts(events), [{ team: 'Team A', foulsWon: 1 }]);
 });
 
 test('orders by foulsWon descending then team ascending on ties', () => {
