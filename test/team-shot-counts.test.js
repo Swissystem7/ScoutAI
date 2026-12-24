@@ -20,9 +20,7 @@ test('non-shot events are ignored', () => {
     { team: 'A', type: 'Shot' },
     { team: 'B', type: 'Pressure' }
   ];
-  assert.deepStrictEqual(teamShotCounts(events), [
-    { team: 'A', shots: 1 }
-  ]);
+  assert.deepStrictEqual(teamShotCounts(events), [{ team: 'A', shots: 1 }]);
 });
 
 test('missing or empty team is ignored', () => {
@@ -32,9 +30,7 @@ test('missing or empty team is ignored', () => {
     { team: null, type: 'Shot' },
     { team: 'A', type: 'Shot' }
   ];
-  assert.deepStrictEqual(teamShotCounts(events), [
-    { team: 'A', shots: 1 }
-  ]);
+  assert.deepStrictEqual(teamShotCounts(events), [{ team: 'A', shots: 1 }]);
 });
 
 test('ordering and ties', () => {
@@ -58,9 +54,7 @@ test('single team', () => {
     { team: 'X', type: 'Shot' },
     { team: 'X', type: 'Shot' }
   ];
-  assert.deepStrictEqual(teamShotCounts(events), [
-    { team: 'X', shots: 3 }
-  ]);
+  assert.deepStrictEqual(teamShotCounts(events), [{ team: 'X', shots: 3 }]);
 });
 
 test('empty input returns empty array', () => {
@@ -85,13 +79,6 @@ test('inputs are not mutated', () => {
 });
 
 test('non-object events in array are skipped', () => {
-  const events = [
-    'string',
-    42,
-    null,
-    { team: 'A', type: 'Shot' }
-  ];
-  assert.deepStrictEqual(teamShotCounts(events), [
-    { team: 'A', shots: 1 }
-  ]);
+  const events = ['string', 42, null, { team: 'A', type: 'Shot' }];
+  assert.deepStrictEqual(teamShotCounts(events), [{ team: 'A', shots: 1 }]);
 });

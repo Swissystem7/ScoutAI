@@ -18,11 +18,7 @@ function teamShotCounts(events) {
   if (!Array.isArray(events)) return [];
   const counts = new Map();
   for (const event of events) {
-    if (
-      isObject(event) &&
-      event.type === 'Shot' &&
-      isNonEmptyString(event.team)
-    ) {
+    if (isObject(event) && event.type === 'Shot' && isNonEmptyString(event.team)) {
       const current = counts.has(event.team) ? counts.get(event.team) : 0;
       counts.set(event.team, current + 1);
     }
