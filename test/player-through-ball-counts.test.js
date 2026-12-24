@@ -38,7 +38,7 @@ test('matches type case-insensitively', () => {
     { player: 'Alice', type: 'Through-Ball', completed: true },
     { player: 'Alice', type: 'THROUGH-BALL', completed: false },
     { player: 'Alice', type: 'through-ball', completed: true },
-    { player: 'Bob', type: 'ThRoUgH-BaLl', completed: true }
+    { player: 'Bob', type: 'THROUGH-ball', completed: true }
   ];
   assert.deepEqual(playerThroughBallCounts(events), [
     { player: 'Alice', played: 3, completed: 2, completionRate: 0.667 },
@@ -53,9 +53,7 @@ test('ignores other types', () => {
     { player: 'Alice', type: 'through_ball', completed: true },
     { player: 'Alice', type: 'through-ball', completed: true }
   ];
-  assert.deepEqual(playerThroughBallCounts(events), [
-    { player: 'Alice', played: 1, completed: 1, completionRate: 1 }
-  ]);
+  assert.deepEqual(playerThroughBallCounts(events), [{ player: 'Alice', played: 1, completed: 1, completionRate: 1 }]);
 });
 
 test('ignores events with non-boolean completed', () => {
@@ -82,9 +80,7 @@ test('ignores events with missing or invalid player', () => {
     'not-an-event',
     { player: 'Alice', type: 'through-ball', completed: true }
   ];
-  assert.deepEqual(playerThroughBallCounts(events), [
-    { player: 'Alice', played: 1, completed: 1, completionRate: 1 }
-  ]);
+  assert.deepEqual(playerThroughBallCounts(events), [{ player: 'Alice', played: 1, completed: 1, completionRate: 1 }]);
 });
 
 test('orders by played descending then player ascending on ties', () => {

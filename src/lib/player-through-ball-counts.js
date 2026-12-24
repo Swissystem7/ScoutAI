@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Pure aggregation of through balls played and completed per player.
  *
