@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Count aerial duels won and lost for each player.
  *

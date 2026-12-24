@@ -22,7 +22,7 @@ test('playerAerialDuels: matches aerial-duel type case-insensitively', () => {
   const events = [
     { player: 'Alice', type: 'AERIAL-DUEL', won: true },
     { player: 'Alice', type: 'Aerial-Duel', won: false },
-    { player: 'Alice', type: 'aErIaL-dUeL', won: true }
+    { player: 'Alice', type: 'AERIAL-duel', won: true }
   ];
 
   assert.deepStrictEqual(playerAerialDuels(events), [{ player: 'Alice', won: 2, lost: 1 }]);
