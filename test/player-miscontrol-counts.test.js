@@ -22,9 +22,7 @@ test('ignores non-miscontrol events', () => {
     { playerId: 2, type: 'Shot' }
   ];
   const result = playerMiscontrolCounts(events);
-  assert.deepEqual(result, [
-    { playerId: 1, miscontrols: 1 }
-  ]);
+  assert.deepEqual(result, [{ playerId: 1, miscontrols: 1 }]);
 });
 
 test('ignores events with missing playerId', () => {
@@ -35,9 +33,7 @@ test('ignores events with missing playerId', () => {
     { playerId: 1, type: 'Miscontrol' }
   ];
   const result = playerMiscontrolCounts(events);
-  assert.deepEqual(result, [
-    { playerId: 1, miscontrols: 1 }
-  ]);
+  assert.deepEqual(result, [{ playerId: 1, miscontrols: 1 }]);
 });
 
 test('sorts by miscontrols descending then playerId ascending', () => {
@@ -56,13 +52,9 @@ test('sorts by miscontrols descending then playerId ascending', () => {
 });
 
 test('handles single player correctly', () => {
-  const events = [
-    { playerId: 42, type: 'Miscontrol' }
-  ];
+  const events = [{ playerId: 42, type: 'Miscontrol' }];
   const result = playerMiscontrolCounts(events);
-  assert.deepEqual(result, [
-    { playerId: 42, miscontrols: 1 }
-  ]);
+  assert.deepEqual(result, [{ playerId: 42, miscontrols: 1 }]);
 });
 
 test('returns empty array for empty input', () => {
