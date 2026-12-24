@@ -14,13 +14,7 @@ function teamBlockCounts(events) {
 
   for (const ev of events) {
     // Guard against malformed entries
-    if (
-      ev == null ||
-      typeof ev !== 'object' ||
-      ev.type !== 'Block' ||
-      typeof ev.team !== 'string' ||
-      ev.team === ''
-    ) {
+    if (ev == null || typeof ev !== 'object' || ev.type !== 'Block' || typeof ev.team !== 'string' || ev.team === '') {
       continue;
     }
 

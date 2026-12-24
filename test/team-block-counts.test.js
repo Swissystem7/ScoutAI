@@ -32,9 +32,7 @@ test('events with missing or empty team are ignored', () => {
     { type: 'Block', team: null },
     { type: 'Block', team: 'Gamma' }
   ];
-  assert.deepStrictEqual(teamBlockCounts(events), [
-    { team: 'Gamma', blocks: 1 }
-  ]);
+  assert.deepStrictEqual(teamBlockCounts(events), [{ team: 'Gamma', blocks: 1 }]);
 });
 
 test('ties are ordered alphabetically', () => {
@@ -54,9 +52,7 @@ test('single team', () => {
     { type: 'Block', team: 'Solo' },
     { type: 'Block', team: 'Solo' }
   ];
-  assert.deepStrictEqual(teamBlockCounts(events), [
-    { team: 'Solo', blocks: 2 }
-  ]);
+  assert.deepStrictEqual(teamBlockCounts(events), [{ team: 'Solo', blocks: 2 }]);
 });
 
 test('empty input returns empty array', () => {
