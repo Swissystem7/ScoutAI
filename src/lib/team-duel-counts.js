@@ -17,12 +17,7 @@ function isObject(value) {
 }
 
 function isDuel(event) {
-  return (
-    isObject(event) &&
-    event.type === 'Duel' &&
-    typeof event.team === 'string' &&
-    event.team.trim().length > 0
-  );
+  return isObject(event) && event.type === 'Duel' && typeof event.team === 'string' && event.team.trim().length > 0;
 }
 
 /**
