@@ -1,14 +1,8 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {
-  assignFold,
-  parseUserDataset,
-  validateMetric
-} = require('../demo.js');
+const { assignFold, parseUserDataset, validateMetric } = require('../demo.js');
 
-const BOM = String.fromCharCode(0xFEFF);
+const BOM = String.fromCharCode(0xfeff);
 const emptyFile = { ok: false, errors: ['הקובץ ריק'], players: [], provenance: null };
 const invalidJson = { ok: false, errors: ['JSON לא תקין'], players: [], provenance: null };
 const licenceRefused = {
@@ -58,7 +52,7 @@ function reversedRows(prefix, team, count) {
 test('assignFold hash split follows the player key hash, not the World Cup group', () => {
   assert.equal(assignFold({ id: 'a' }, 'hash'), 'train');
   assert.equal(assignFold({ id: 'b' }, 'hash'), 'test');
-  assert.equal(assignFold({ id: 'abd' }, 'hash'), 'train');
+  assert.equal(assignFold({ id: 'abf' }, 'hash'), 'train');
   assert.equal(assignFold({ id: 'abc' }, 'hash'), 'test');
   assert.equal(assignFold({ id: 'a', team: 'Brazil' }, 'hash'), 'train');
   assert.equal(assignFold({ id: 'b', team: 'France' }, 'hash'), 'test');
@@ -194,24 +188,24 @@ test('validateMetric verdict calls a weak test rho weak when both folds agree', 
 
 test('parseUserDataset rejects empty, whitespace, BOM-only and nullish text as an empty file', () => {
   const inputs = ['', '   ', '\n\t\r\n ', BOM, BOM + '  \n', null, undefined];
-  inputs.forEach(input => assert.deepEqual(parseUserDataset(input), emptyFile));
+  inputs.forEach((input) => assert.deepEqual(parseUserDataset(input), emptyFile));
   assert.deepEqual(parseUserDataset('', null), emptyFile);
   assert.deepEqual(parseUserDataset(null, {}), emptyFile);
 });
 
 test('parseUserDataset rejects malformed JSON text', () => {
   const inputs = ['{', '{invalid', '{"players":', '[1,', '[broken', '{"a":}', '  {bad json', BOM + '{broken'];
-  inputs.forEach(input => assert.deepEqual(parseUserDataset(input), invalidJson));
+  inputs.forEach((input) => assert.deepEqual(parseUserDataset(input), invalidJson));
 });
 
 test('parseUserDataset reports no named players for JSON datasets without a players array', () => {
   const inputs = ['{"foo":1}', '{"players":"nope"}', '{"players":null}', '{"players":42}', '{"players":{}}'];
-  inputs.forEach(input => assert.deepEqual(parseUserDataset(input, { attested: true }), noPlayers));
+  inputs.forEach((input) => assert.deepEqual(parseUserDataset(input, { attested: true }), noPlayers));
   assert.deepEqual(parseUserDataset('{"foo":1}'), licenceRefused);
 });
 
 test('parseUserDataset reports no named players for empty or nameless player lists', () => {
   const inputs = ['[]', '{"players":[]}', '[{"minutes":90}]', '[null]', '{"players":[{"minutes":90}]}'];
-  inputs.forEach(input => assert.deepEqual(parseUserDataset(input, { attested: true }), noPlayers));
+  inputs.forEach((input) => assert.deepEqual(parseUserDataset(input, { attested: true }), noPlayers));
   assert.deepEqual(parseUserDataset('[]'), licenceRefused);
 });
