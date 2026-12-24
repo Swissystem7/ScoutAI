@@ -7,9 +7,9 @@
 // The repository uses CommonJS modules, so we export via module.exports.
 // The implementation is pure, deterministic and does not mutate its input.
 
-/** 
+/**
  * Count how many times each player was dribbled past.
- * 
+ *
  * @param {unknown} events - Expected to be an array of objects with at least
  *   a non‑empty string `player` property and a string `type` property.
  * @returns {Array<{player:string, dribbledPast:number}>} Sorted by
