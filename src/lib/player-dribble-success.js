@@ -23,7 +23,6 @@
  * @param {unknown} events
  * @returns {{player:string, attempted:number, completed:number, successRate:number}[]}
  */
-"use strict";
 
 function playerDribbleSuccess(events) {
   if (!Array.isArray(events)) return [];
@@ -33,16 +32,16 @@ function playerDribbleSuccess(events) {
   for (const ev of events) {
     if (
       ev == null ||
-      typeof ev !== "object" ||
-      typeof ev.type !== "string" ||
-      typeof ev.player !== "string" ||
-      ev.player.trim() === "" ||
-      typeof ev.completed !== "boolean"
+      typeof ev !== 'object' ||
+      typeof ev.type !== 'string' ||
+      typeof ev.player !== 'string' ||
+      ev.player.trim() === '' ||
+      typeof ev.completed !== 'boolean'
     ) {
       continue; // ignore malformed events
     }
 
-    if (ev.type.toLowerCase() !== "dribble") continue;
+    if (ev.type.toLowerCase() !== 'dribble') continue;
 
     const player = ev.player;
     const entry = stats.get(player) || { attempted: 0, completed: 0 };
