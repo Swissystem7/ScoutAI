@@ -68,7 +68,7 @@ function goalMinuteBands(events) {
 
     const label = bandLabel(minute);
     // Find the matching band object (there are only six, linear search is fine).
-    const bandObj = result.find(b => b.band === label);
+    const bandObj = result.find((b) => b.band === label);
     if (bandObj) {
       bandObj.goals += 1;
     }
