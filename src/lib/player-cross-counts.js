@@ -22,7 +22,8 @@ function playerCrossCounts(events) {
 
   for (const ev of events) {
     if (
-      ev && typeof ev === 'object' &&
+      ev &&
+      typeof ev === 'object' &&
       ev.type === 'Pass' &&
       ev.cross === true &&
       ev.playerId !== undefined &&
