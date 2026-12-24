@@ -17,13 +17,7 @@ function playerShotOnTargetCounts(events) {
   const counts = new Map(); // playerId -> count
 
   for (const ev of events) {
-    if (
-      ev != null &&
-      typeof ev === 'object' &&
-      ev.type === 'Shot' &&
-      ev.onTarget === true &&
-      ev.playerId != null
-    ) {
+    if (ev != null && typeof ev === 'object' && ev.type === 'Shot' && ev.onTarget === true && ev.playerId != null) {
       const key = ev.playerId;
       counts.set(key, (counts.get(key) || 0) + 1);
     }
