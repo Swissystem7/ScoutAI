@@ -25,11 +25,7 @@ test('non‑block types are ignored', () => {
 });
 
 test('events missing playerId are ignored', () => {
-  const events = [
-    { type: 'Block' },
-    { playerId: null, type: 'Block' },
-    { playerId: undefined, type: 'Block' }
-  ];
+  const events = [{ type: 'Block' }, { playerId: null, type: 'Block' }, { playerId: undefined, type: 'Block' }];
   assert.deepStrictEqual(playerBlockCounts(events), []);
 });
 
@@ -55,9 +51,7 @@ test('single player with multiple blocks', () => {
     { playerId: 'A', type: 'Block' },
     { playerId: 'A', type: 'Block' }
   ];
-  assert.deepStrictEqual(playerBlockCounts(events), [
-    { playerId: 'A', blocks: 3 }
-  ]);
+  assert.deepStrictEqual(playerBlockCounts(events), [{ playerId: 'A', blocks: 3 }]);
 });
 
 test('empty input array returns empty array', () => {
