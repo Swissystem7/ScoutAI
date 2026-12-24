@@ -1,5 +1,3 @@
-'use strict';
-
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -71,14 +69,7 @@ test('normalises numeric team values', () => {
 });
 
 test('ignores null and non-object records', () => {
-  const events = [
-    null,
-    undefined,
-    'pass',
-    42,
-    true,
-    { team: 'Alpha', type: 'pass', endX: 110, endY: 40 }
-  ];
+  const events = [null, undefined, 'pass', 42, true, { team: 'Alpha', type: 'pass', endX: 110, endY: 40 }];
   assert.deepEqual(teamPassesIntoBox(events), [{ team: 'Alpha', passesIntoBox: 1 }]);
 });
 

@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Count passes into the penalty box per team.
  *
