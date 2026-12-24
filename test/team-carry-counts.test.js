@@ -26,11 +26,7 @@ test('ignores non‑Carry events', () => {
 });
 
 test('ignores events with missing or empty team', () => {
-  const events = [
-    { type: 'Carry', team: '' },
-    { type: 'Carry' },
-    { type: 'Carry', team: 'Team X' }
-  ];
+  const events = [{ type: 'Carry', team: '' }, { type: 'Carry' }, { type: 'Carry', team: 'Team X' }];
   const result = teamCarryCounts(events);
   assert.deepStrictEqual(result, [{ team: 'Team X', carries: 1 }]);
 });

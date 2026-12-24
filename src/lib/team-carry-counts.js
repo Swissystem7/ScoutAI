@@ -16,13 +16,7 @@ function teamCarryCounts(events) {
 
   for (const ev of events) {
     // Guard against malformed entries
-    if (
-      ev == null ||
-      typeof ev !== 'object' ||
-      ev.type !== 'Carry' ||
-      typeof ev.team !== 'string' ||
-      ev.team === ''
-    ) {
+    if (ev == null || typeof ev !== 'object' || ev.type !== 'Carry' || typeof ev.team !== 'string' || ev.team === '') {
       continue;
     }
 
