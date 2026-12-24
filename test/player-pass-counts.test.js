@@ -25,11 +25,7 @@ test('ignores events that are not passes', () => {
 });
 
 test('ignores events missing playerId', () => {
-  const events = [
-    { type: 'Pass' },
-    { playerId: null, type: 'Pass' },
-    { playerId: undefined, type: 'Pass' }
-  ];
+  const events = [{ type: 'Pass' }, { playerId: null, type: 'Pass' }, { playerId: undefined, type: 'Pass' }];
   assert.deepStrictEqual(playerPassCounts(events), []);
 });
 
@@ -63,7 +59,10 @@ test('non‑array input returns empty array', () => {
 });
 
 test('input array is not mutated', () => {
-  const events = [{ playerId: 1, type: 'Pass' }, { playerId: 2, type: 'Pass' }];
+  const events = [
+    { playerId: 1, type: 'Pass' },
+    { playerId: 2, type: 'Pass' }
+  ];
   const copy = JSON.parse(JSON.stringify(events));
   playerPassCounts(events);
   assert.deepStrictEqual(events, copy);
