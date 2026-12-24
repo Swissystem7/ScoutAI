@@ -21,19 +21,10 @@ function teamPassCompletion(events) {
 
   for (const ev of events) {
     // Only consider Pass events with a non‑empty team string
-    if (
-      ev &&
-      ev.type === 'Pass' &&
-      typeof ev.team === 'string' &&
-      ev.team !== ''
-    ) {
+    if (ev && ev.type === 'Pass' && typeof ev.team === 'string' && ev.team !== '') {
       const team = ev.team;
       const outcome = ev.outcome;
-      const isComplete =
-        outcome === null ||
-        outcome === undefined ||
-        outcome === '' ||
-        outcome === 'Complete';
+      const isComplete = outcome === null || outcome === undefined || outcome === '' || outcome === 'Complete';
 
       if (!stats.has(team)) stats.set(team, { passes: 0, completed: 0 });
       const rec = stats.get(team);
