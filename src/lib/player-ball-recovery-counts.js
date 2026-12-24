@@ -51,9 +51,7 @@ function playerBallRecoveryCounts(events) {
     entry.recoveries += 1;
   }
 
-  return [...counts.values()].sort(
-    (a, b) => b.recoveries - a.recoveries || comparePlayerIds(a.playerId, b.playerId)
-  );
+  return [...counts.values()].sort((a, b) => b.recoveries - a.recoveries || comparePlayerIds(a.playerId, b.playerId));
 }
 
 module.exports = {

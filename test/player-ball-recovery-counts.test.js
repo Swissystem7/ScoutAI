@@ -22,9 +22,7 @@ test('non-recovery events are ignored', () => {
     { playerId: 10, type: 'Shot' },
     { playerId: 7, type: 'Pressure' }
   ];
-  assert.deepEqual(playerBallRecoveryCounts(events), [
-    { playerId: 10, recoveries: 1 }
-  ]);
+  assert.deepEqual(playerBallRecoveryCounts(events), [{ playerId: 10, recoveries: 1 }]);
 });
 
 test('missing or invalid playerId is ignored', () => {
@@ -35,9 +33,7 @@ test('missing or invalid playerId is ignored', () => {
     { playerId: '', type: 'Ball Recovery' },
     { playerId: 10, type: 'Ball Recovery' }
   ];
-  assert.deepEqual(playerBallRecoveryCounts(events), [
-    { playerId: 10, recoveries: 1 }
-  ]);
+  assert.deepEqual(playerBallRecoveryCounts(events), [{ playerId: 10, recoveries: 1 }]);
 });
 
 test('ordering by recoveries descending and ties by playerId ascending', () => {
@@ -60,9 +56,7 @@ test('single player', () => {
     { playerId: 42, type: 'Ball Recovery' },
     { playerId: 42, type: 'Ball Recovery' }
   ];
-  assert.deepEqual(playerBallRecoveryCounts(events), [
-    { playerId: 42, recoveries: 2 }
-  ]);
+  assert.deepEqual(playerBallRecoveryCounts(events), [{ playerId: 42, recoveries: 2 }]);
 });
 
 test('empty input returns empty array', () => {
