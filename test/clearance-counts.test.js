@@ -22,9 +22,7 @@ test('headed clearances are counted', () => {
     { type: 'Clearance', playerId: 5, head: true }
   ];
   const result = clearanceCounts(events);
-  assert.deepStrictEqual(result, [
-    { playerId: 5, clearances: 3, headed: 2 }
-  ]);
+  assert.deepStrictEqual(result, [{ playerId: 5, clearances: 3, headed: 2 }]);
 });
 
 test('non‑headed clearances do not increase headed count', () => {
@@ -33,9 +31,7 @@ test('non‑headed clearances do not increase headed count', () => {
     { type: 'Clearance', playerId: 3, head: false }
   ];
   const result = clearanceCounts(events);
-  assert.deepStrictEqual(result, [
-    { playerId: 3, clearances: 2, headed: 0 }
-  ]);
+  assert.deepStrictEqual(result, [{ playerId: 3, clearances: 2, headed: 0 }]);
 });
 
 test('events of other types are ignored', () => {
