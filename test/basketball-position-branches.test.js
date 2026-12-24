@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
@@ -84,11 +82,11 @@ test('assignFolds boundary: three teams stay a player split, four become a team 
     { id: 'B', team: 'Y' },
     { id: 'AA', team: 'Z' },
     { id: 'AB', team: 'X' },
-    { id: 'BA', team: 'TOT' },
+    { id: 'BC', team: 'TOT' },
     { id: 'BB', team: '' }
   ]);
   assert.equal(three.by, 'player');
-  assert.equal(three.fold({ id: 'BA', team: 'TOT' }), 'train');
+  assert.equal(three.fold({ id: 'BC', team: 'TOT' }), 'train');
 
   const four = BB.assignFolds([
     { id: 'A', team: 'W' },
@@ -148,14 +146,17 @@ function metricRow(id, team, score, outcomes, extra) {
 }
 
 test('validateMetric excludes rows with a missing outcome and counts them', () => {
-  const report = BB.validateMetric([
-    metricRow('A', 'X', 10, { plusMinus: 100 }),
-    metricRow('B', 'X', 20, { plusMinus: 200 }),
-    metricRow('AA', 'Y', 30, { plusMinus: null }),
-    metricRow('AB', 'Y', 40, {}),
-    metricRow('BA', 'X', 50, { plusMinus: 0 }),
-    metricRow('BB', 'Y', 60, { plusMinus: 300 })
-  ], 'plusMinus');
+  const report = BB.validateMetric(
+    [
+      metricRow('A', 'X', 10, { plusMinus: 100 }),
+      metricRow('B', 'X', 20, { plusMinus: 200 }),
+      metricRow('AA', 'Y', 30, { plusMinus: null }),
+      metricRow('AB', 'Y', 40, {}),
+      metricRow('BC', 'X', 50, { plusMinus: 0 }),
+      metricRow('BB', 'Y', 60, { plusMinus: 300 })
+    ],
+    'plusMinus'
+  );
   assert.equal(report.withoutOutcome, 2);
   assert.equal(report.splitBy, 'player');
   assert.equal(report.train.n, 2);
@@ -165,11 +166,14 @@ test('validateMetric excludes rows with a missing outcome and counts them', () =
 });
 
 test('validateMetric with every outcome missing reports zero train and test rows', () => {
-  const report = BB.validateMetric([
-    metricRow('A', 'X', 10, { plusMinus: null }),
-    metricRow('B', 'Y', 20, {}),
-    metricRow('AA', 'X', 30, { plusMinus: undefined })
-  ], 'plusMinus');
+  const report = BB.validateMetric(
+    [
+      metricRow('A', 'X', 10, { plusMinus: null }),
+      metricRow('B', 'Y', 20, {}),
+      metricRow('AA', 'X', 30, { plusMinus: undefined })
+    ],
+    'plusMinus'
+  );
   assert.equal(report.withoutOutcome, 3);
   assert.equal(report.train.n, 0);
   assert.equal(report.test.n, 0);
@@ -178,12 +182,15 @@ test('validateMetric with every outcome missing reports zero train and test rows
 });
 
 test('validateMetric excludes missing extra-column outcomes but keeps zero', () => {
-  const report = BB.validateMetric([
-    metricRow('A', 'X', 10, {}, { touch: 5 }),
-    metricRow('B', 'X', 20, {}, {}),
-    metricRow('AA', 'Y', 30, {}, { touch: 0 }),
-    metricRow('AB', 'Y', 40, {}, { touch: 'high' })
-  ], 'x:touch');
+  const report = BB.validateMetric(
+    [
+      metricRow('A', 'X', 10, {}, { touch: 5 }),
+      metricRow('B', 'X', 20, {}, {}),
+      metricRow('AA', 'Y', 30, {}, { touch: 0 }),
+      metricRow('AB', 'Y', 40, {}, { touch: 'high' })
+    ],
+    'x:touch'
+  );
   assert.equal(report.outcomeLabel, 'touch (מהקובץ)');
   assert.equal(report.withoutOutcome, 2);
   assert.equal(report.train.n + report.test.n, 2);
@@ -237,6 +244,9 @@ test('seasonSplitTest with an unknown outcome adds no self predictor and finds n
   assert.equal(season.splitRound, 1);
   assert.equal(season.outcomeLabel, 'nope');
   assert.equal(season.n, 0);
-  assert.deepEqual(season.predictors.map((p) => p.id), ['metric']);
+  assert.deepEqual(
+    season.predictors.map((p) => p.id),
+    ['metric']
+  );
   assert.match(season.verdict, /רק 0 שחקנים/);
 });
