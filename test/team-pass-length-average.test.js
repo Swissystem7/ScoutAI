@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { teamPassLengthAverage } = require('../src/lib/team-pass-length-average.js');
@@ -90,14 +88,7 @@ test('normalises numeric team with String(team).trim()', () => {
 });
 
 test('ignores null and non-object records', () => {
-  const events = [
-    null,
-    undefined,
-    'not-an-event',
-    42,
-    true,
-    { team: 'Arsenal', type: 'pass', length: 12 }
-  ];
+  const events = [null, undefined, 'not-an-event', 42, true, { team: 'Arsenal', type: 'pass', length: 12 }];
 
   assert.deepEqual(teamPassLengthAverage(events), [{ team: 'Arsenal', passes: 1, avgLength: 12 }]);
 });
