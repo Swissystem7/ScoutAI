@@ -17,9 +17,7 @@ test('ignores invalid events and non‑pass types', () => {
     { player: 'Dave', type: 'pass' } // missing completed
   ];
   const result = playerPassAccuracy(events);
-  assert.deepStrictEqual(result, [
-    { player: 'Alice', attempted: 1, completed: 1, accuracy: 1 }
-  ]);
+  assert.deepStrictEqual(result, [{ player: 'Alice', attempted: 1, completed: 1, accuracy: 1 }]);
 });
 
 test('aggregates attempts and completions per player', () => {
@@ -45,9 +43,7 @@ test('rounds accuracy to three decimal places', () => {
   ];
   const result = playerPassAccuracy(events);
   // 1/3 = 0.333333… rounded to 0.333
-  assert.deepStrictEqual(result, [
-    { player: 'Eve', attempted: 3, completed: 1, accuracy: 0.333 }
-  ]);
+  assert.deepStrictEqual(result, [{ player: 'Eve', attempted: 3, completed: 1, accuracy: 0.333 }]);
 });
 
 test('sorts by accuracy descending then player name ascending', () => {

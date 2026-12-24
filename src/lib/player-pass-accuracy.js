@@ -2,8 +2,6 @@
 // Player pass accuracy aggregation utility.
 // Returns per‑player statistics for pass attempts and completions.
 
-'use strict';
-
 /**
  * Compute pass accuracy per player.
  *
