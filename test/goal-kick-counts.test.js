@@ -111,7 +111,8 @@ test('does not mutate input array or event objects', () => {
 
 test('returns empty array for empty input and skips malformed entries', () => {
   assert.deepEqual(goalKickCounts([]), []);
-  assert.deepEqual(goalKickCounts([null, undefined, 'bad', 7, { team: 'Blue FC', type: 'Pass', passType: 'Goal Kick' }]), [
-    { team: 'Blue FC', goalKicks: 1 }
-  ]);
+  assert.deepEqual(
+    goalKickCounts([null, undefined, 'bad', 7, { team: 'Blue FC', type: 'Pass', passType: 'Goal Kick' }]),
+    [{ team: 'Blue FC', goalKicks: 1 }]
+  );
 });
