@@ -53,7 +53,7 @@ test('results are sorted by playerId ascending', () => {
     { playerId: 4, type: 'Dribble', outcome: 'Complete' }
   ];
   const result = playerDribbleCounts(events);
-  const playerIds = result.map(r => r.playerId);
+  const playerIds = result.map((r) => r.playerId);
   assert.deepEqual(playerIds, [2, 4, 5]);
 });
 
