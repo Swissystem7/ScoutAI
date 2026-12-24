@@ -1810,6 +1810,10 @@
       updateByodButtons();
     });
   });
+
+  // Install funnel for Vercel Web Analytics (MEASUREMENT.md §4). Listen only: no preventDefault, the browser's own install UX stays.
+  window.addEventListener('beforeinstallprompt', function () { window.va && window.va('event', { name: 'pwa_prompt_shown', data: { app: 'scoutai' } }); });
+  window.addEventListener('appinstalled', function () { window.va && window.va('event', { name: 'pwa_installed', data: { app: 'scoutai' } }); });
 </script>
 </body>
 </html>
