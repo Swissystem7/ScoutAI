@@ -121,9 +121,7 @@ test('sorts teams alphabetically ascending', () => {
 });
 
 test('does not mutate original events array', () => {
-  const original = [
-    { team: 'Team G', type: 'Pass', height: 'Ground Pass' }
-  ];
+  const original = [{ team: 'Team G', type: 'Pass', height: 'Ground Pass' }];
   const copy = JSON.parse(JSON.stringify(original));
   passHeightProfile(original);
   assert.deepStrictEqual(original, copy);
