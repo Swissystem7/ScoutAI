@@ -65,9 +65,7 @@ test('non‑array input returns empty result', () => {
 });
 
 test('does not mutate the input array', () => {
-  const events = [
-    { type: { name: 'Pass' }, passType: 'Free Kick', team: { name: 'Delta' } }
-  ];
+  const events = [{ type: { name: 'Pass' }, passType: 'Free Kick', team: { name: 'Delta' } }];
   const copy = JSON.parse(JSON.stringify(events));
   teamFreeKickCounts(events);
   assert.deepStrictEqual(events, copy);
