@@ -21,9 +21,7 @@ test('teamShortPassShare: boundary length 15 included and 15.1 excluded', () => 
     { team: 'Alpha', type: 'pass', length: 15 },
     { team: 'Alpha', type: 'pass', length: 15.1 }
   ];
-  assert.deepStrictEqual(teamShortPassShare(events), [
-    { team: 'Alpha', passes: 2, shortPasses: 1, shortShare: 0.5 }
-  ]);
+  assert.deepStrictEqual(teamShortPassShare(events), [{ team: 'Alpha', passes: 2, shortPasses: 1, shortShare: 0.5 }]);
 });
 
 test('teamShortPassShare: negative length ignored', () => {
@@ -31,9 +29,7 @@ test('teamShortPassShare: negative length ignored', () => {
     { team: 'Alpha', type: 'pass', length: -1 },
     { team: 'Alpha', type: 'pass', length: 10 }
   ];
-  assert.deepStrictEqual(teamShortPassShare(events), [
-    { team: 'Alpha', passes: 1, shortPasses: 1, shortShare: 1 }
-  ]);
+  assert.deepStrictEqual(teamShortPassShare(events), [{ team: 'Alpha', passes: 1, shortPasses: 1, shortShare: 1 }]);
 });
 
 test('teamShortPassShare: non-pass types ignored and pass is case-insensitive', () => {
@@ -42,9 +38,7 @@ test('teamShortPassShare: non-pass types ignored and pass is case-insensitive', 
     { team: 'Alpha', type: 'PASS', length: 5 },
     { team: 'Alpha', type: 'Pass', length: 20 }
   ];
-  assert.deepStrictEqual(teamShortPassShare(events), [
-    { team: 'Alpha', passes: 2, shortPasses: 1, shortShare: 0.5 }
-  ]);
+  assert.deepStrictEqual(teamShortPassShare(events), [{ team: 'Alpha', passes: 2, shortPasses: 1, shortShare: 0.5 }]);
 });
 
 test('teamShortPassShare: non-finite length ignored', () => {
@@ -54,9 +48,7 @@ test('teamShortPassShare: non-finite length ignored', () => {
     { team: 'Alpha', type: 'pass', length: '10' },
     { team: 'Alpha', type: 'pass', length: 10 }
   ];
-  assert.deepStrictEqual(teamShortPassShare(events), [
-    { team: 'Alpha', passes: 1, shortPasses: 1, shortShare: 1 }
-  ]);
+  assert.deepStrictEqual(teamShortPassShare(events), [{ team: 'Alpha', passes: 1, shortPasses: 1, shortShare: 1 }]);
 });
 
 test('teamShortPassShare: numeric team normalised', () => {
@@ -73,9 +65,7 @@ test('teamShortPassShare: numeric team normalised', () => {
 
 test('teamShortPassShare: null and non-object records ignored', () => {
   const events = [null, undefined, 42, 'pass', { team: 'Alpha', type: 'pass', length: 10 }];
-  assert.deepStrictEqual(teamShortPassShare(events), [
-    { team: 'Alpha', passes: 1, shortPasses: 1, shortShare: 1 }
-  ]);
+  assert.deepStrictEqual(teamShortPassShare(events), [{ team: 'Alpha', passes: 1, shortPasses: 1, shortShare: 1 }]);
 });
 
 test('teamShortPassShare: team empty after trim ignored', () => {
@@ -84,9 +74,7 @@ test('teamShortPassShare: team empty after trim ignored', () => {
     { team: '   ', type: 'pass', length: 10 },
     { team: ' Alpha ', type: 'pass', length: 10 }
   ];
-  assert.deepStrictEqual(teamShortPassShare(events), [
-    { team: 'Alpha', passes: 1, shortPasses: 1, shortShare: 1 }
-  ]);
+  assert.deepStrictEqual(teamShortPassShare(events), [{ team: 'Alpha', passes: 1, shortPasses: 1, shortShare: 1 }]);
 });
 
 test('teamShortPassShare: ordering by shortShare descending and ties by team ascending', () => {
