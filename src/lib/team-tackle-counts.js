@@ -17,12 +17,7 @@ function isObject(value) {
 }
 
 function isTackle(event) {
-  return (
-    isObject(event) &&
-    event.type === 'Tackle' &&
-    typeof event.team === 'string' &&
-    event.team.trim().length > 0
-  );
+  return isObject(event) && event.type === 'Tackle' && typeof event.team === 'string' && event.team.trim().length > 0;
 }
 
 /**
