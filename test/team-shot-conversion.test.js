@@ -22,9 +22,7 @@ test('non‑goal shots are counted only as shots', () => {
     { team: 'C', type: 'Shot', outcome: 'saved' }
   ];
   const res = teamShotConversion(events);
-  assert.deepEqual(res, [
-    { team: 'C', shots: 2, goals: 0, conversion: 0 }
-  ]);
+  assert.deepEqual(res, [{ team: 'C', shots: 2, goals: 0, conversion: 0 }]);
 });
 
 test('type and outcome are case‑insensitive', () => {
@@ -33,9 +31,7 @@ test('type and outcome are case‑insensitive', () => {
     { team: 'D', type: 'SHOT', outcome: 'miss' }
   ];
   const res = teamShotConversion(events);
-  assert.deepEqual(res, [
-    { team: 'D', shots: 2, goals: 1, conversion: 0.5 }
-  ]);
+  assert.deepEqual(res, [{ team: 'D', shots: 2, goals: 1, conversion: 0.5 }]);
 });
 
 test('events of other types are ignored', () => {
@@ -64,9 +60,7 @@ test('conversion is rounded to three decimals', () => {
   ];
   const res = teamShotConversion(events);
   // 1 goal / 3 shots = 0.333333… → 0.333
-  assert.deepEqual(res, [
-    { team: 'F', shots: 3, goals: 1, conversion: 0.333 }
-  ]);
+  assert.deepEqual(res, [{ team: 'F', shots: 3, goals: 1, conversion: 0.333 }]);
 });
 
 test('sorting by conversion descending then team name ascending', () => {
@@ -98,9 +92,7 @@ test('non‑array input returns empty array', () => {
 });
 
 test('input array is not mutated', () => {
-  const events = [
-    { team: 'G', type: 'Shot', outcome: 'Goal' }
-  ];
+  const events = [{ team: 'G', type: 'Shot', outcome: 'Goal' }];
   const copy = JSON.parse(JSON.stringify(events));
   teamShotConversion(events);
   assert.deepEqual(events, copy);

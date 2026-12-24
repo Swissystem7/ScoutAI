@@ -1,7 +1,7 @@
 /* eslint-disable strict */
 // Team shot conversion utility
 
-/** 
+/**
  * Compute shot conversion statistics per team.
  *
  * @param {unknown} events - Expected to be an array of event objects.
@@ -18,9 +18,7 @@ function teamShotConversion(events) {
   for (const ev of events) {
     if (ev == null || typeof ev !== 'object') continue;
     const { team, type, outcome } = ev;
-    if (typeof team !== 'string' || team === '' ||
-        typeof type !== 'string' ||
-        typeof outcome !== 'string') {
+    if (typeof team !== 'string' || team === '' || typeof type !== 'string' || typeof outcome !== 'string') {
       continue;
     }
 
