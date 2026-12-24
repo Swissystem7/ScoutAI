@@ -18,10 +18,7 @@ function isObject(value) {
 
 function isClearance(event) {
   return (
-    isObject(event) &&
-    event.type === 'Clearance' &&
-    typeof event.team === 'string' &&
-    event.team.trim().length > 0
+    isObject(event) && event.type === 'Clearance' && typeof event.team === 'string' && event.team.trim().length > 0
   );
 }
 
