@@ -23,9 +23,7 @@ test('counts missing duelType as ground', () => {
     { playerId: 'p1', type: 'Duel', duelType: 'Aerial Won' }
   ];
 
-  assert.deepEqual(playerDuelCounts(events), [
-    { playerId: 'p1', ground: 2, aerial: 1, total: 3 }
-  ]);
+  assert.deepEqual(playerDuelCounts(events), [{ playerId: 'p1', ground: 2, aerial: 1, total: 3 }]);
 });
 
 test('ignores non-duel events', () => {
@@ -35,9 +33,7 @@ test('ignores non-duel events', () => {
     { playerId: 'p1', type: 'Duel', duelType: 'Tackle' }
   ];
 
-  assert.deepEqual(playerDuelCounts(events), [
-    { playerId: 'p1', ground: 1, aerial: 0, total: 1 }
-  ]);
+  assert.deepEqual(playerDuelCounts(events), [{ playerId: 'p1', ground: 1, aerial: 0, total: 1 }]);
 });
 
 test('ignores events with missing or invalid playerId', () => {
@@ -50,9 +46,7 @@ test('ignores events with missing or invalid playerId', () => {
     { playerId: 10, type: 'Duel', duelType: 'Tackle' }
   ];
 
-  assert.deepEqual(playerDuelCounts(events), [
-    { playerId: 10, ground: 1, aerial: 0, total: 1 }
-  ]);
+  assert.deepEqual(playerDuelCounts(events), [{ playerId: 10, ground: 1, aerial: 0, total: 1 }]);
 });
 
 test('computes correct total sum of ground and aerial duels', () => {
