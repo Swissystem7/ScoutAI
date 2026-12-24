@@ -37,7 +37,7 @@ function assistCounts(events) {
   }
 
   const result = Array.from(map.values())
-    .filter(p => p.assists > 0 || p.shotAssists > 0)
+    .filter((p) => p.assists > 0 || p.shotAssists > 0)
     .sort((a, b) => {
       if (b.assists !== a.assists) return b.assists - a.assists;
       if (b.shotAssists !== a.shotAssists) return b.shotAssists - a.shotAssists;

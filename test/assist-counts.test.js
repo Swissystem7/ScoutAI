@@ -24,9 +24,7 @@ test('sums multiple assists for the same player', () => {
     { type: 'Pass', playerId: 5, shotAssist: true }
   ];
   const result = assistCounts(events);
-  assert.deepStrictEqual(result, [
-    { playerId: 5, assists: 2, shotAssists: 1 }
-  ]);
+  assert.deepStrictEqual(result, [{ playerId: 5, assists: 2, shotAssists: 1 }]);
 });
 
 // 3. Players without any assist flags are excluded
@@ -46,25 +44,23 @@ test('ignores non‑Pass events', () => {
     { type: 'Pass', playerId: 2, goalAssist: true }
   ];
   const result = assistCounts(events);
-  assert.deepStrictEqual(result, [
-    { playerId: 2, assists: 1, shotAssists: 0 }
-  ]);
+  assert.deepStrictEqual(result, [{ playerId: 2, assists: 1, shotAssists: 0 }]);
 });
 
 // 5. Sorting: assists desc, then shotAssists desc, then playerId asc
 test('sorts correctly by assists, shotAssists, then playerId', () => {
   const events = [
-    { type: 'Pass', playerId: 10, goalAssist: true },   // 1 assist
-    { type: 'Pass', playerId: 20, goalAssist: true },   // 1 assist
-    { type: 'Pass', playerId: 20, shotAssist: true },   // 1 shot assist
-    { type: 'Pass', playerId: 30, goalAssist: true },   // 1 assist
-    { type: 'Pass', playerId: 30, goalAssist: true }    // 2 assists total
+    { type: 'Pass', playerId: 10, goalAssist: true }, // 1 assist
+    { type: 'Pass', playerId: 20, goalAssist: true }, // 1 assist
+    { type: 'Pass', playerId: 20, shotAssist: true }, // 1 shot assist
+    { type: 'Pass', playerId: 30, goalAssist: true }, // 1 assist
+    { type: 'Pass', playerId: 30, goalAssist: true } // 2 assists total
   ];
   const result = assistCounts(events);
   assert.deepStrictEqual(result, [
     { playerId: 30, assists: 2, shotAssists: 0 }, // most assists
     { playerId: 20, assists: 1, shotAssists: 1 }, // tie on assists, more shotAssists
-    { playerId: 10, assists: 1, shotAssists: 0 }  // same assists, fewer shotAssists
+    { playerId: 10, assists: 1, shotAssists: 0 } // same assists, fewer shotAssists
   ]);
 });
 
