@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Pure counting of set-piece shots per team from match events.
  *
