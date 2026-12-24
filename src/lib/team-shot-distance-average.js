@@ -22,9 +22,7 @@ function teamShotDistanceAverage(events) {
     const { team, type, distance } = raw;
 
     // Normalise team to a trimmed string; ignore empty after trim.
-    const teamStr = typeof team === 'string' || typeof team === 'number'
-      ? String(team).trim()
-      : '';
+    const teamStr = typeof team === 'string' || typeof team === 'number' ? String(team).trim() : '';
     if (teamStr === '') continue;
 
     // Type must be a string equal to 'shot' (case‑insensitive).

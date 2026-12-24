@@ -67,11 +67,7 @@ test('numeric team values are normalised to strings', () => {
 });
 
 test('null and non‑object records are ignored', () => {
-  const events = [
-    null,
-    123,
-    { team: 'G', type: 'shot', distance: 7 }
-  ];
+  const events = [null, 123, { team: 'G', type: 'shot', distance: 7 }];
   const result = teamShotDistanceAverage(events);
   deepEqual(result, [{ team: 'G', shots: 1, avgDistance: 7 }]);
 });
@@ -111,9 +107,7 @@ test('non‑array input returns empty array', () => {
 });
 
 test('does not mutate the original events array', () => {
-  const events = [
-    { team: 'M', type: 'shot', distance: 5 }
-  ];
+  const events = [{ team: 'M', type: 'shot', distance: 5 }];
   const copy = JSON.parse(JSON.stringify(events));
   teamShotDistanceAverage(events);
   assert.deepStrictEqual(events, copy);
