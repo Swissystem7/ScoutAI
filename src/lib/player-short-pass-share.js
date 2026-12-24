@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Measuring short pass share for each player.
  *

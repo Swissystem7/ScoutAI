@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { playerShortPassShare } = require('../src/lib/player-short-pass-share.js');
@@ -24,9 +22,7 @@ test('boundary length 15 is short and 15.1 is not', () => {
     { player: 'Alice', type: 'pass', length: 15.1 },
     { player: 'Alice', type: 'pass', length: 0 }
   ];
-  assert.deepEqual(playerShortPassShare(events), [
-    { player: 'Alice', passes: 3, shortPasses: 2, shortShare: 0.667 }
-  ]);
+  assert.deepEqual(playerShortPassShare(events), [{ player: 'Alice', passes: 3, shortPasses: 2, shortShare: 0.667 }]);
 });
 
 test('negative length is ignored', () => {
@@ -34,9 +30,7 @@ test('negative length is ignored', () => {
     { player: 'Alice', type: 'pass', length: -1 },
     { player: 'Alice', type: 'pass', length: 10 }
   ];
-  assert.deepEqual(playerShortPassShare(events), [
-    { player: 'Alice', passes: 1, shortPasses: 1, shortShare: 1 }
-  ]);
+  assert.deepEqual(playerShortPassShare(events), [{ player: 'Alice', passes: 1, shortPasses: 1, shortShare: 1 }]);
 });
 
 test('non-pass types are ignored and pass is case-insensitive', () => {
@@ -46,9 +40,7 @@ test('non-pass types are ignored and pass is case-insensitive', () => {
     { player: 'Alice', type: 'Pass', length: 20 },
     { player: 'Alice', type: 'pass', length: 10 }
   ];
-  assert.deepEqual(playerShortPassShare(events), [
-    { player: 'Alice', passes: 3, shortPasses: 2, shortShare: 0.667 }
-  ]);
+  assert.deepEqual(playerShortPassShare(events), [{ player: 'Alice', passes: 3, shortPasses: 2, shortShare: 0.667 }]);
 });
 
 test('non-finite length is ignored', () => {
@@ -59,9 +51,7 @@ test('non-finite length is ignored', () => {
     { player: 'Alice', type: 'pass', length: '10' },
     { player: 'Alice', type: 'pass', length: 10 }
   ];
-  assert.deepEqual(playerShortPassShare(events), [
-    { player: 'Alice', passes: 1, shortPasses: 1, shortShare: 1 }
-  ]);
+  assert.deepEqual(playerShortPassShare(events), [{ player: 'Alice', passes: 1, shortPasses: 1, shortShare: 1 }]);
 });
 
 test('numeric player is normalised to string', () => {
@@ -74,17 +64,8 @@ test('numeric player is normalised to string', () => {
 });
 
 test('null and non-object records are ignored', () => {
-  const events = [
-    null,
-    undefined,
-    'pass',
-    42,
-    true,
-    { player: 'Alice', type: 'pass', length: 10 }
-  ];
-  assert.deepEqual(playerShortPassShare(events), [
-    { player: 'Alice', passes: 1, shortPasses: 1, shortShare: 1 }
-  ]);
+  const events = [null, undefined, 'pass', 42, true, { player: 'Alice', type: 'pass', length: 10 }];
+  assert.deepEqual(playerShortPassShare(events), [{ player: 'Alice', passes: 1, shortPasses: 1, shortShare: 1 }]);
 });
 
 test('player empty after trim is ignored', () => {
@@ -93,9 +74,7 @@ test('player empty after trim is ignored', () => {
     { player: '   ', type: 'pass', length: 10 },
     { player: '  Alice  ', type: 'pass', length: 10 }
   ];
-  assert.deepEqual(playerShortPassShare(events), [
-    { player: 'Alice', passes: 1, shortPasses: 1, shortShare: 1 }
-  ]);
+  assert.deepEqual(playerShortPassShare(events), [{ player: 'Alice', passes: 1, shortPasses: 1, shortShare: 1 }]);
 });
 
 test('orders by shortShare descending then player ascending on ties', () => {
@@ -134,8 +113,6 @@ test('does not mutate input', () => {
   const snapshot = structuredClone(events);
   Object.freeze(events);
   for (const event of events) Object.freeze(event);
-  assert.deepEqual(playerShortPassShare(events), [
-    { player: 'Alice', passes: 2, shortPasses: 1, shortShare: 0.5 }
-  ]);
+  assert.deepEqual(playerShortPassShare(events), [{ player: 'Alice', passes: 2, shortPasses: 1, shortShare: 0.5 }]);
   assert.deepEqual(events, snapshot);
 });
