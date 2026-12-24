@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { teamGoalkeeperPunches } = require('../src/lib/team-goalkeeper-punches.js');
@@ -61,14 +59,7 @@ test('teamGoalkeeperPunches: numeric team is normalised to string', () => {
 });
 
 test('teamGoalkeeperPunches: null and non-object records are ignored', () => {
-  const events = [
-    null,
-    undefined,
-    'goalkeeper',
-    42,
-    true,
-    { team: 'Arsenal', type: 'goalkeeper', technique: 'punch' }
-  ];
+  const events = [null, undefined, 'goalkeeper', 42, true, { team: 'Arsenal', type: 'goalkeeper', technique: 'punch' }];
   assert.deepStrictEqual(teamGoalkeeperPunches(events), [{ team: 'Arsenal', punches: 1 }]);
 });
 
