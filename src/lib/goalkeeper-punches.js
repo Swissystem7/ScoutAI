@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Pure counting of goalkeeper punches per player.
  *
