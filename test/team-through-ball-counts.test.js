@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { teamThroughBallCounts } = require('../src/lib/team-through-ball-counts.js');
@@ -35,9 +33,7 @@ test('other types ignored', () => {
     { team: 'Team A', type: 'shot' },
     { team: 'Team A', type: 'through-ball' }
   ];
-  assert.deepEqual(teamThroughBallCounts(events), [
-    { team: 'Team A', throughBalls: 1 }
-  ]);
+  assert.deepEqual(teamThroughBallCounts(events), [{ team: 'Team A', throughBalls: 1 }]);
 });
 
 test('missing team ignored', () => {
@@ -48,9 +44,7 @@ test('missing team ignored', () => {
     { team: undefined, type: 'through-ball' },
     { team: 'Team A', type: 'through-ball' }
   ];
-  assert.deepEqual(teamThroughBallCounts(events), [
-    { team: 'Team A', throughBalls: 1 }
-  ]);
+  assert.deepEqual(teamThroughBallCounts(events), [{ team: 'Team A', throughBalls: 1 }]);
 });
 
 test('ordering and ties', () => {
