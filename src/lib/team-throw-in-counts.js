@@ -18,9 +18,7 @@ function isObject(value) {
 
 /** Return the team name if present and non‑empty, otherwise null. */
 function teamName(event) {
-  return isObject(event.team) && typeof event.team.name === 'string' && event.team.name
-    ? event.team.name
-    : null;
+  return isObject(event.team) && typeof event.team.name === 'string' && event.team.name ? event.team.name : null;
 }
 
 /**
