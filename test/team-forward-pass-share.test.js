@@ -1,5 +1,3 @@
-'use strict';
-
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -21,16 +19,12 @@ test('forward pass share per team', () => {
 
 test('equal startX and endX is not forward', () => {
   const events = [{ team: 'A', type: 'pass', startX: 15, endX: 15 }];
-  assert.deepEqual(teamForwardPassShare(events), [
-    { team: 'A', passes: 1, forwardPasses: 0, forwardShare: 0 }
-  ]);
+  assert.deepEqual(teamForwardPassShare(events), [{ team: 'A', passes: 1, forwardPasses: 0, forwardShare: 0 }]);
 });
 
 test('backward pass is not forward', () => {
   const events = [{ team: 'A', type: 'pass', startX: 40, endX: 10 }];
-  assert.deepEqual(teamForwardPassShare(events), [
-    { team: 'A', passes: 1, forwardPasses: 0, forwardShare: 0 }
-  ]);
+  assert.deepEqual(teamForwardPassShare(events), [{ team: 'A', passes: 1, forwardPasses: 0, forwardShare: 0 }]);
 });
 
 test('non-pass types are ignored and pass type is case-insensitive', () => {
@@ -40,9 +34,7 @@ test('non-pass types are ignored and pass type is case-insensitive', () => {
     { team: 'A', type: 'PASS', startX: 10, endX: 20 },
     { team: 'A', type: 'Pass', startX: 20, endX: 10 }
   ];
-  assert.deepEqual(teamForwardPassShare(events), [
-    { team: 'A', passes: 2, forwardPasses: 1, forwardShare: 0.5 }
-  ]);
+  assert.deepEqual(teamForwardPassShare(events), [{ team: 'A', passes: 2, forwardPasses: 1, forwardShare: 0.5 }]);
 });
 
 test('non-finite coordinates are ignored', () => {
@@ -53,9 +45,7 @@ test('non-finite coordinates are ignored', () => {
     { team: 'A', type: 'pass', startX: 10 },
     { team: 'A', type: 'pass', startX: 10, endX: 20 }
   ];
-  assert.deepEqual(teamForwardPassShare(events), [
-    { team: 'A', passes: 1, forwardPasses: 1, forwardShare: 1 }
-  ]);
+  assert.deepEqual(teamForwardPassShare(events), [{ team: 'A', passes: 1, forwardPasses: 1, forwardShare: 1 }]);
 });
 
 test('numeric team is normalised to string', () => {
@@ -64,23 +54,12 @@ test('numeric team is normalised to string', () => {
     { team: '7', type: 'pass', startX: 20, endX: 10 },
     { team: 7, type: 'pass', startX: 10, endX: 15 }
   ];
-  assert.deepEqual(teamForwardPassShare(events), [
-    { team: '7', passes: 3, forwardPasses: 2, forwardShare: 0.667 }
-  ]);
+  assert.deepEqual(teamForwardPassShare(events), [{ team: '7', passes: 3, forwardPasses: 2, forwardShare: 0.667 }]);
 });
 
 test('null and non-object records are ignored', () => {
-  const events = [
-    null,
-    undefined,
-    'pass',
-    42,
-    true,
-    { team: 'A', type: 'pass', startX: 10, endX: 20 }
-  ];
-  assert.deepEqual(teamForwardPassShare(events), [
-    { team: 'A', passes: 1, forwardPasses: 1, forwardShare: 1 }
-  ]);
+  const events = [null, undefined, 'pass', 42, true, { team: 'A', type: 'pass', startX: 10, endX: 20 }];
+  assert.deepEqual(teamForwardPassShare(events), [{ team: 'A', passes: 1, forwardPasses: 1, forwardShare: 1 }]);
 });
 
 test('team empty after trim is ignored', () => {
@@ -89,9 +68,7 @@ test('team empty after trim is ignored', () => {
     { team: '   ', type: 'pass', startX: 10, endX: 20 },
     { team: '  A  ', type: 'pass', startX: 10, endX: 20 }
   ];
-  assert.deepEqual(teamForwardPassShare(events), [
-    { team: 'A', passes: 1, forwardPasses: 1, forwardShare: 1 }
-  ]);
+  assert.deepEqual(teamForwardPassShare(events), [{ team: 'A', passes: 1, forwardPasses: 1, forwardShare: 1 }]);
 });
 
 test('ordering by forwardShare descending then team ascending on ties', () => {
@@ -127,9 +104,7 @@ test('forwardShare is rounded to 3 decimals', () => {
     { team: 'A', type: 'pass', startX: 1, endX: 0 },
     { team: 'A', type: 'pass', startX: 1, endX: 0 }
   ];
-  assert.deepEqual(teamForwardPassShare(events), [
-    { team: 'A', passes: 3, forwardPasses: 1, forwardShare: 0.333 }
-  ]);
+  assert.deepEqual(teamForwardPassShare(events), [{ team: 'A', passes: 3, forwardPasses: 1, forwardShare: 0.333 }]);
 });
 
 test('inputs are not mutated', () => {

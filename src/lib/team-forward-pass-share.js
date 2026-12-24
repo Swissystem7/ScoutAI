@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Forward pass share per team.
  *
