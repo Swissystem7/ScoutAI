@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { playerForwardPassShare } = require('../src/lib/player-forward-pass-share.js');
@@ -37,9 +35,7 @@ test('backward pass is not forward', () => {
     { player: 'Alice', type: 'pass', startX: 30, endX: 29 }
   ];
 
-  assert.deepEqual(playerForwardPassShare(events), [
-    { player: 'Alice', passes: 2, forwardPasses: 0, forwardShare: 0 }
-  ]);
+  assert.deepEqual(playerForwardPassShare(events), [{ player: 'Alice', passes: 2, forwardPasses: 0, forwardShare: 0 }]);
 });
 
 test('non-pass types are ignored and pass type is case-insensitive', () => {
@@ -52,9 +48,7 @@ test('non-pass types are ignored and pass type is case-insensitive', () => {
     { player: 'Alice', startX: 10, endX: 20 }
   ];
 
-  assert.deepEqual(playerForwardPassShare(events), [
-    { player: 'Alice', passes: 2, forwardPasses: 2, forwardShare: 1 }
-  ]);
+  assert.deepEqual(playerForwardPassShare(events), [{ player: 'Alice', passes: 2, forwardPasses: 2, forwardShare: 1 }]);
 });
 
 test('non-finite or non-numeric coordinates are ignored', () => {
@@ -69,9 +63,7 @@ test('non-finite or non-numeric coordinates are ignored', () => {
     { player: 'Alice', type: 'pass', endX: 20 }
   ];
 
-  assert.deepEqual(playerForwardPassShare(events), [
-    { player: 'Alice', passes: 1, forwardPasses: 1, forwardShare: 1 }
-  ]);
+  assert.deepEqual(playerForwardPassShare(events), [{ player: 'Alice', passes: 1, forwardPasses: 1, forwardShare: 1 }]);
 });
 
 test('numeric player is normalised to a trimmed string', () => {
@@ -90,18 +82,9 @@ test('numeric player is normalised to a trimmed string', () => {
 });
 
 test('null and non-object records are ignored', () => {
-  const events = [
-    null,
-    undefined,
-    'pass',
-    42,
-    true,
-    { player: 'Alice', type: 'pass', startX: 10, endX: 20 }
-  ];
+  const events = [null, undefined, 'pass', 42, true, { player: 'Alice', type: 'pass', startX: 10, endX: 20 }];
 
-  assert.deepEqual(playerForwardPassShare(events), [
-    { player: 'Alice', passes: 1, forwardPasses: 1, forwardShare: 1 }
-  ]);
+  assert.deepEqual(playerForwardPassShare(events), [{ player: 'Alice', passes: 1, forwardPasses: 1, forwardShare: 1 }]);
 });
 
 test('player empty after trim is ignored', () => {
@@ -115,9 +98,7 @@ test('player empty after trim is ignored', () => {
     { player: 'Bob', type: 'pass', startX: 10, endX: 20 }
   ];
 
-  assert.deepEqual(playerForwardPassShare(events), [
-    { player: 'Bob', passes: 1, forwardPasses: 1, forwardShare: 1 }
-  ]);
+  assert.deepEqual(playerForwardPassShare(events), [{ player: 'Bob', passes: 1, forwardPasses: 1, forwardShare: 1 }]);
 });
 
 test('orders by forwardShare descending and breaks ties by player ascending', () => {

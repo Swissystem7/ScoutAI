@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Pure measurement of forward pass share per player.
  *
