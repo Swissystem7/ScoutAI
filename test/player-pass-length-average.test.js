@@ -11,10 +11,10 @@ test('returns empty array for non‑array input', () => {
 test('ignores non‑Pass events and missing fields', () => {
   const events = [
     { playerId: 1, type: 'Shot', length: 10 },
-    { playerId: 2, type: 'Pass' },                     // missing length
-    { type: 'Pass', length: 5 },                       // missing playerId
-    { playerId: 3, type: 'Pass', length: -2 },         // negative length
-    { playerId: 4, type: 'Pass', length: NaN }         // NaN length
+    { playerId: 2, type: 'Pass' }, // missing length
+    { type: 'Pass', length: 5 }, // missing playerId
+    { playerId: 3, type: 'Pass', length: -2 }, // negative length
+    { playerId: 4, type: 'Pass', length: NaN } // NaN length
   ];
   assert.deepStrictEqual(playerPassLengthAverage(events), []);
 });
@@ -38,9 +38,7 @@ test('includes zero‑length passes', () => {
     { playerId: 1, type: 'Pass', length: 0 },
     { playerId: 1, type: 'Pass', length: 10 }
   ];
-  const expected = [
-    { playerId: 1, passes: 2, averageLength: 5 }
-  ];
+  const expected = [{ playerId: 1, passes: 2, averageLength: 5 }];
   assert.deepStrictEqual(playerPassLengthAverage(events), expected);
 });
 
