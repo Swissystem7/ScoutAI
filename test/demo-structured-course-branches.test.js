@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
@@ -20,10 +18,7 @@ test('serializeMetricHash adds out and fold only for non-default outcome and spl
     serializeMetricHash({ ...DEFAULT_METRIC, outcomeId: 'dribbles' }),
     'g=40&i=30&c=30&min=270&npos=0&out=dribbles'
   );
-  assert.equal(
-    serializeMetricHash({ ...DEFAULT_METRIC, splitId: 'hash' }),
-    'g=40&i=30&c=30&min=270&npos=0&fold=hash'
-  );
+  assert.equal(serializeMetricHash({ ...DEFAULT_METRIC, splitId: 'hash' }), 'g=40&i=30&c=30&min=270&npos=0&fold=hash');
   assert.equal(
     serializeMetricHash({ ...DEFAULT_METRIC, outcomeId: 'goals', splitId: 'hash', curriculumIndex: 5 }),
     'g=40&i=30&c=30&min=270&npos=0&out=goals&fold=hash&cur=5'
@@ -34,10 +29,7 @@ test('serializeMetricHash adds out and fold only for non-default outcome and spl
 test('serializeMetricHash normalizes null and invalid enum inputs to defaults', () => {
   assert.equal(serializeMetricHash(null), 'g=0&i=0&c=0&min=0&npos=0');
   assert.equal(serializeMetricHash(undefined), 'g=0&i=0&c=0&min=0&npos=0');
-  assert.equal(
-    serializeMetricHash({ outcomeId: 'bogus', splitId: 'bogus' }),
-    'g=0&i=0&c=0&min=0&npos=0'
-  );
+  assert.equal(serializeMetricHash({ outcomeId: 'bogus', splitId: 'bogus' }), 'g=0&i=0&c=0&min=0&npos=0');
 });
 
 test('createStore returns no players for null and invalid datasets', () => {
@@ -67,9 +59,7 @@ test('live-exercise fallback skips null lessons and lessons without an exercise'
   const view = { spec: { ...DEFAULT_METRIC }, exercise: liveExercise, curriculum: curriculum };
   const result = buildStructuredCourse(view);
   assert.equal(result.course.lessons, curriculum);
-  assert.deepEqual(result.course.exercises, [
-    { lessonId: 'live', title: 'Live', prompt: 'Do it live' }
-  ]);
+  assert.deepEqual(result.course.exercises, [{ lessonId: 'live', title: 'Live', prompt: 'Do it live' }]);
 });
 
 test('live-exercise fallback copies undefined fields from a bare exercise object', () => {
@@ -136,14 +126,14 @@ test('evaluateCurriculum with no context returns eight unpassed lessons', () => 
     const lessons = evaluateCurriculum(context);
     assert.equal(lessons.length, 8);
     assert.deepEqual(
-      lessons.map(lesson => lesson.id),
+      lessons.map((lesson) => lesson.id),
       ['events', 'per90', 'caps', 'weights', 'defenders', 'fragility', 'holdout', 'honesty']
     );
     assert.deepEqual(
-      lessons.map(lesson => lesson.checks.length),
+      lessons.map((lesson) => lesson.checks.length),
       [2, 2, 2, 2, 1, 1, 4, 2]
     );
-    assert.ok(lessons.every(lesson => lesson.passed === false));
+    assert.ok(lessons.every((lesson) => lesson.passed === false));
   }
 });
 
