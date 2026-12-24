@@ -39,9 +39,7 @@ test('missing or invalid playerId is ignored', () => {
     { playerId: NaN, type: 'Pressure' },
     { playerId: 10, type: 'Pressure' }
   ];
-  assert.deepEqual(playerPressureCounts(events), [
-    { playerId: 10, pressures: 1 }
-  ]);
+  assert.deepEqual(playerPressureCounts(events), [{ playerId: 10, pressures: 1 }]);
 });
 
 test('ordering and ties (descending pressures then ascending playerId)', () => {
@@ -66,9 +64,7 @@ test('single player pressures', () => {
     { playerId: 42, type: 'Pressure' },
     { playerId: 42, type: 'Pressure' }
   ];
-  assert.deepEqual(playerPressureCounts(events), [
-    { playerId: 42, pressures: 2 }
-  ]);
+  assert.deepEqual(playerPressureCounts(events), [{ playerId: 42, pressures: 2 }]);
 });
 
 test('empty input returns empty array', () => {
@@ -82,10 +78,7 @@ test('non-array input returns empty array', () => {
 });
 
 test('inputs not mutated', () => {
-  const events = [
-    Object.freeze({ playerId: 10, type: 'Pressure' }),
-    Object.freeze({ playerId: 7, type: 'Pressure' })
-  ];
+  const events = [Object.freeze({ playerId: 10, type: 'Pressure' }), Object.freeze({ playerId: 7, type: 'Pressure' })];
   Object.freeze(events);
   const copy = JSON.parse(JSON.stringify(events));
 
