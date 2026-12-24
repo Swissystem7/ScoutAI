@@ -20,9 +20,7 @@ test('ignores non-pressure events', () => {
     { team: 'Arsenal', type: 'Shot' },
     { team: 'Arsenal', type: 'Pressure' }
   ];
-  assert.deepEqual(teamPressureCounts(events), [
-    { team: 'Arsenal', pressures: 1 }
-  ]);
+  assert.deepEqual(teamPressureCounts(events), [{ team: 'Arsenal', pressures: 1 }]);
 });
 
 test('ignores missing or empty team', () => {
@@ -33,9 +31,7 @@ test('ignores missing or empty team', () => {
     { team: '', type: 'Pressure' },
     { team: 'Arsenal', type: 'Pressure' }
   ];
-  assert.deepEqual(teamPressureCounts(events), [
-    { team: 'Arsenal', pressures: 1 }
-  ]);
+  assert.deepEqual(teamPressureCounts(events), [{ team: 'Arsenal', pressures: 1 }]);
 });
 
 test('ordering and ties', () => {
@@ -56,9 +52,7 @@ test('single team', () => {
     { team: 'Liverpool', type: 'Pressure' },
     { team: 'Liverpool', type: 'Pressure' }
   ];
-  assert.deepEqual(teamPressureCounts(events), [
-    { team: 'Liverpool', pressures: 2 }
-  ]);
+  assert.deepEqual(teamPressureCounts(events), [{ team: 'Liverpool', pressures: 2 }]);
 });
 
 test('empty input', () => {
