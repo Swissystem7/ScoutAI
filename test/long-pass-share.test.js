@@ -34,9 +34,7 @@ test('custom threshold works', () => {
 test('boundary length counts as long', () => {
   const events = [{ playerId: 1, type: 'Pass', length: 30 }];
   const result = longPassShare(events);
-  assert.deepStrictEqual(result, [
-    { playerId: 1, passes: 1, longPasses: 1, longShare: 1 }
-  ]);
+  assert.deepStrictEqual(result, [{ playerId: 1, passes: 1, longPasses: 1, longShare: 1 }]);
 });
 
 test('invalid lengths are ignored', () => {
@@ -47,9 +45,7 @@ test('invalid lengths are ignored', () => {
     { playerId: 1, type: 'Pass', length: 25 }
   ];
   const result = longPassShare(events);
-  assert.deepStrictEqual(result, [
-    { playerId: 1, passes: 1, longPasses: 0, longShare: 0 }
-  ]);
+  assert.deepStrictEqual(result, [{ playerId: 1, passes: 1, longPasses: 0, longShare: 0 }]);
 });
 
 test('share rounding to three decimals', () => {
@@ -60,9 +56,7 @@ test('share rounding to three decimals', () => {
   ];
   const result = longPassShare(events);
   // 1 long out of 3 passes => 0.333..., rounded to 0.333
-  assert.deepStrictEqual(result, [
-    { playerId: 1, passes: 3, longPasses: 1, longShare: 0.333 }
-  ]);
+  assert.deepStrictEqual(result, [{ playerId: 1, passes: 3, longPasses: 1, longShare: 0.333 }]);
 });
 
 test('ordering by passes descending then playerId ascending', () => {
@@ -82,7 +76,10 @@ test('ordering by passes descending then playerId ascending', () => {
     { playerId: 1, type: 'Pass', length: 35 }
   ];
   const result = longPassShare(events);
-  assert.deepStrictEqual(result.map(r => r.playerId), [2, 5, 1]);
+  assert.deepStrictEqual(
+    result.map((r) => r.playerId),
+    [2, 5, 1]
+  );
 });
 
 test('non‑array input returns empty array', () => {
