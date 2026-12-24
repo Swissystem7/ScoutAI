@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Count fouls won for each player from match events.
  */
@@ -12,8 +10,8 @@ function typeName(event) {
   return isObject(event.type) && typeof event.type.name === 'string'
     ? event.type.name
     : typeof event.type === 'string'
-    ? event.type
-    : null;
+      ? event.type
+      : null;
 }
 
 function playerName(event) {

@@ -1,5 +1,3 @@
-'use strict';
-
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { playerFoulWonCounts } = require('../src/lib/player-foul-won-counts');
@@ -35,9 +33,7 @@ test('ignores other event types', () => {
     { player: 'Bob', type: 'foul-won' }
   ];
   const result = playerFoulWonCounts(events);
-  assert.deepEqual(result, [
-    { player: 'Bob', foulsWon: 1 }
-  ]);
+  assert.deepEqual(result, [{ player: 'Bob', foulsWon: 1 }]);
 });
 
 test('ignores events with missing or invalid player', () => {
@@ -48,9 +44,7 @@ test('ignores events with missing or invalid player', () => {
     { player: 'Alice', type: 'foul-won' }
   ];
   const result = playerFoulWonCounts(events);
-  assert.deepEqual(result, [
-    { player: 'Alice', foulsWon: 1 }
-  ]);
+  assert.deepEqual(result, [{ player: 'Alice', foulsWon: 1 }]);
 });
 
 test('sorts by foulsWon descending, then player ascending on ties', () => {
