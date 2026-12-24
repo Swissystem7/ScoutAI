@@ -1,5 +1,3 @@
-'use strict';
-
 function teamLongPassShare(events) {
   if (!Array.isArray(events)) return [];
   const byTeam = new Map();
