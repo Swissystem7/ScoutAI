@@ -22,9 +22,7 @@ test('other types ignored', () => {
     { playerId: 10, type: { name: 'Miscontrol' } }
   ];
   const res = miscontrolCounts(events);
-  assert.deepEqual(res, [
-    { playerId: 10, miscontrols: 1 }
-  ]);
+  assert.deepEqual(res, [{ playerId: 10, miscontrols: 1 }]);
 });
 
 test('missing playerId ignored', () => {
@@ -35,9 +33,7 @@ test('missing playerId ignored', () => {
     { playerId: 15, type: { name: 'Miscontrol' } }
   ];
   const res = miscontrolCounts(events);
-  assert.deepEqual(res, [
-    { playerId: 15, miscontrols: 1 }
-  ]);
+  assert.deepEqual(res, [{ playerId: 15, miscontrols: 1 }]);
 });
 
 test('ordering: descending by miscontrols', () => {
