@@ -12,8 +12,6 @@
  *   - Pure, deterministic, no randomness or network.
  */
 
-'use strict';
-
 function isObject(value) {
   return value !== null && typeof value === 'object';
 }

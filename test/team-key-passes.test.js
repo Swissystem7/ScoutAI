@@ -55,9 +55,7 @@ test('other event types are ignored even if keyPass is true', () => {
     { team: 'Blue FC', type: 'Foul', keyPass: true },
     { team: 'Blue FC', type: 'Pass', keyPass: true }
   ];
-  assert.deepEqual(teamKeyPasses(events), [
-    { team: 'Blue FC', keyPasses: 1 }
-  ]);
+  assert.deepEqual(teamKeyPasses(events), [{ team: 'Blue FC', keyPasses: 1 }]);
 });
 
 test('missing or invalid team is ignored', () => {
@@ -69,9 +67,7 @@ test('missing or invalid team is ignored', () => {
     { team: 123, type: 'Pass', keyPass: true },
     { team: 'Valid FC', type: 'Pass', keyPass: true }
   ];
-  assert.deepEqual(teamKeyPasses(events), [
-    { team: 'Valid FC', keyPasses: 1 }
-  ]);
+  assert.deepEqual(teamKeyPasses(events), [{ team: 'Valid FC', keyPasses: 1 }]);
 });
 
 test('ordering by keyPasses descending and team name ascending ties', () => {
