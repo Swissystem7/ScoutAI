@@ -16,21 +16,13 @@ test('counts counterpresses per team', () => {
 });
 
 test('ignores events without counterpress flag', () => {
-  const events = [
-    { team: 'A', counterpress: false },
-    { team: 'A' },
-    { team: 'B', counterpress: true }
-  ];
+  const events = [{ team: 'A', counterpress: false }, { team: 'A' }, { team: 'B', counterpress: true }];
   const expected = [{ team: 'B', counterpresses: 1 }];
   assert.deepStrictEqual(teamCounterpressCounts(events), expected);
 });
 
 test('ignores events with missing or empty team', () => {
-  const events = [
-    { team: '', counterpress: true },
-    { counterpress: true },
-    { team: 'C', counterpress: true }
-  ];
+  const events = [{ team: '', counterpress: true }, { counterpress: true }, { team: 'C', counterpress: true }];
   const expected = [{ team: 'C', counterpresses: 1 }];
   assert.deepStrictEqual(teamCounterpressCounts(events), expected);
 });

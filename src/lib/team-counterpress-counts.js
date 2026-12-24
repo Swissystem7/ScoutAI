@@ -18,13 +18,7 @@ function teamCounterpressCounts(events) {
   const counts = new Map();
 
   for (const ev of events) {
-    if (
-      ev != null &&
-      typeof ev === 'object' &&
-      ev.counterpress === true &&
-      typeof ev.team === 'string' &&
-      ev.team
-    ) {
+    if (ev != null && typeof ev === 'object' && ev.counterpress === true && typeof ev.team === 'string' && ev.team) {
       const cur = counts.get(ev.team) || 0;
       counts.set(ev.team, cur + 1);
     }
