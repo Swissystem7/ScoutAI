@@ -343,7 +343,8 @@
   }
 
   const LAB_PATHS = Object.freeze({
-    events: 'data/wc2018_event_aggregates.json'
+    events: 'data/wc2018_event_aggregates.json',
+    insights: 'data/tactical_insights.json'
   });
 
   function eventPlayers(dataset) {
@@ -628,7 +629,7 @@
       if (selected) metric.selectedId = selected.id;
       const compared = findPrepared(rows, players, metric.compareId);
       const fragility = fragilityFromPrepared(players, metric, 10);
-      const layer = { provenance: provenance, source: source };
+      const layer = { provenance: provenance, source: source, insights: opts.insights || null };
       const explorer = buildEventExplorer(selected, layer);
       const validation = validateMetric(players, metric, {
         outcomeId: metric.outcomeId,
@@ -684,9 +685,15 @@
   function loadLabSources(fetchImpl) {
     const load = fetchImpl || (typeof fetch === 'function' ? fetch : null);
     if (!load) return Promise.reject(new Error('fetch is not available'));
-    return readJson(load, LAB_PATHS.events).then(function (events) {
+    // The tactical summary is optional: a missing or invalid file only drops lesson step 6.
+    const insights = readJson(load, LAB_PATHS.insights).then(normalizeInsightsContent, function () { return null; });
+    return Promise.all([readJson(load, LAB_PATHS.events), insights]).then(function (loaded) {
       return {
-        store: createStore(events, { provenance: OPEN_DATA_PROVENANCE, source: OPEN_DATA_SOURCE })
+        store: createStore(loaded[0], {
+          provenance: OPEN_DATA_PROVENANCE,
+          source: OPEN_DATA_SOURCE,
+          insights: loaded[1]
+        })
       };
     });
   }
@@ -1260,7 +1267,129 @@
           ' דקות נשארים. הדירוג הנוכחי: #' + row.rank +
           (row.deltaRank == null ? '.' : ' (Δדירוג ' + (row.deltaRank > 0 ? '+' : '') + row.deltaRank + ' מול בסיס 40/30/30).')
       }
-    ];
+    ].concat(tacticalSummaryStep(row, meta && meta.insights));
+  }
+
+  // Tactical summary (lesson step 6). The rules and templates are data in
+  // data/tactical_insights.json: each condition is a closed field name, one of
+  // five comparison operators and a number, so nothing in the file runs as code.
+  const INSIGHT_FIELDS = Object.freeze([
+    'components.grit', 'components.involvement', 'components.clutch', 'score', 'rank', 'deltaRank', 'minutes',
+    'components.raw.pressures90', 'components.raw.tacklesInt90', 'components.raw.defensive90',
+    'components.raw.progressive90', 'components.raw.keyPasses90', 'components.raw.passes90',
+    'components.raw.xg90', 'components.raw.boxTouches90', 'components.raw.shotsOnTarget90'
+  ]);
+  const INSIGHT_OPS = Object.freeze(['>=', '<=', '>', '<', '==']);
+  const INSIGHT_GROUPS = Object.freeze(['GK', 'DF', 'MF', 'FW']);
+  const INSIGHT_PLACEHOLDERS = Object.freeze([
+    'name', 'team', 'position', 'minutes', 'score', 'rank', 'grit', 'involvement', 'clutch', 'insights'
+  ]);
+  const MAX_INSIGHTS = 3;
+
+  function isPlainObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function nonEmptyText(value) {
+    return typeof value === 'string' && value.trim() !== '';
+  }
+
+  function validAppliesTo(value) {
+    return value === undefined ||
+      (Array.isArray(value) && value.length > 0 && value.every(function (g) { return INSIGHT_GROUPS.indexOf(g) !== -1; }));
+  }
+
+  function validCondition(cond) {
+    return isPlainObject(cond) &&
+      INSIGHT_FIELDS.indexOf(cond.field) !== -1 &&
+      INSIGHT_OPS.indexOf(cond.op) !== -1 &&
+      typeof cond.value === 'number' && Number.isFinite(cond.value);
+  }
+
+  function validTemplateBody(body) {
+    if (!nonEmptyText(body) || /[<>]/.test(body)) return false;
+    const names = body.match(/\{[^{}]*\}/g) || [];
+    return names.every(function (token) { return INSIGHT_PLACEHOLDERS.indexOf(token.slice(1, -1)) !== -1; });
+  }
+
+  // Returns the content with only well-formed templates and rules, or null when
+  // nothing usable is left. Rule and template order is kept.
+  function normalizeInsightsContent(content) {
+    if (!isPlainObject(content)) return null;
+    const ids = new Set();
+    function fresh(id) {
+      if (!nonEmptyText(id) || ids.has(id)) return false;
+      ids.add(id);
+      return true;
+    }
+    const templates = (Array.isArray(content.templates) ? content.templates : []).filter(function (t) {
+      return isPlainObject(t) && nonEmptyText(t.title) && !/[<>]/.test(t.title) &&
+        validTemplateBody(t.body) && validAppliesTo(t.applies_to) && fresh('t:' + t.id);
+    });
+    const rules = (Array.isArray(content.rules) ? content.rules : []).filter(function (r) {
+      return isPlainObject(r) && nonEmptyText(r.text) && !/[<>]/.test(r.text) &&
+        Array.isArray(r.when) && r.when.length > 0 && r.when.every(validCondition) &&
+        validAppliesTo(r.applies_to) && fresh('r:' + r.id);
+    });
+    if (!templates.length || !rules.length) return null;
+    return { templates: templates, rules: rules };
+  }
+
+  function insightFieldValue(row, field) {
+    return field.split('.').reduce(function (value, key) {
+      return value == null ? undefined : value[key];
+    }, row);
+  }
+
+  function compareInsight(actual, op, expected) {
+    if (typeof actual !== 'number' || !Number.isFinite(actual)) return false;
+    if (op === '>=') return actual >= expected;
+    if (op === '<=') return actual <= expected;
+    if (op === '>') return actual > expected;
+    if (op === '<') return actual < expected;
+    return actual === expected;
+  }
+
+  function appliesToRow(item, row) {
+    return !item.applies_to || item.applies_to.indexOf(row.positionGroup) !== -1;
+  }
+
+  // Pure: { template, insights } for one scored row, or null when no template
+  // fits the row's position group or no rule holds.
+  function buildInsights(row, content) {
+    const data = content && Array.isArray(content.rules) && Array.isArray(content.templates)
+      ? content
+      : normalizeInsightsContent(content);
+    if (!data || !row || !row.components) return null;
+    const template = data.templates.find(function (t) { return appliesToRow(t, row); });
+    if (!template) return null;
+    const insights = data.rules.filter(function (rule) {
+      return appliesToRow(rule, row) && rule.when.every(function (cond) {
+        return compareInsight(insightFieldValue(row, cond.field), cond.op, cond.value);
+      });
+    }).slice(0, MAX_INSIGHTS).map(function (rule) { return { id: rule.id, text: rule.text }; });
+    if (!insights.length) return null;
+    const values = {
+      name: row.name, team: row.team || '', position: row.position || 'בלי עמדה', minutes: row.minutes,
+      score: row.score, rank: row.rank, grit: row.components.grit, involvement: row.components.involvement,
+      clutch: row.components.clutch,
+      insights: insights.map(function (i) { return i.text; }).join(' ')
+    };
+    const body = template.body.replace(/\{([a-z]+)\}/g, function (whole, name) {
+      return values[name] == null ? '' : String(values[name]);
+    });
+    return { template: { id: template.id, title: template.title }, insights: insights, body: body };
+  }
+
+  function tacticalSummaryStep(row, content) {
+    const summary = buildInsights(row, content);
+    if (!summary) return [];
+    return [{
+      title: '6. סיכום טקטי: ' + summary.template.title,
+      body: /הערכה מקצועית/.test(summary.body)
+        ? summary.body
+        : summary.body + ' זה תיאור של מה שהמספרים מראים בשיעור, לא הערכה מקצועית של השחקן.'
+    }];
   }
 
   const EVENT_COLUMNS = Object.freeze([
@@ -2765,6 +2894,8 @@
     parseMetricHash: parseMetricHash,
     formatFormula: formatFormula,
     buildLesson: buildLesson,
+    buildInsights: buildInsights,
+    normalizeInsightsContent: normalizeInsightsContent,
     fragilityReport: fragilityReport,
     normalizeMetricSpec: normalizeMetricSpec,
     playerKey: playerKey,

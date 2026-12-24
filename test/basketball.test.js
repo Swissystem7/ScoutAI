@@ -12,6 +12,10 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'basketball', 'index.html'), 'utf8');
 const engine = fs.readFileSync(path.join(root, 'basketball.js'), 'utf8');
 const exampleCsv = fs.readFileSync(path.join(root, BB.EXAMPLE_PATH), 'utf8');
+const gameLogExample = BB.parseBasketballCsv(
+  fs.readFileSync(path.join(root, BB.GAMELOG_EXAMPLE_PATH), 'utf8'),
+  { synthetic: true }
+);
 
 function parse(csv, extra) {
   return BB.parseBasketballCsv(csv, Object.assign({ attested: true }, extra || {}));
@@ -360,6 +364,40 @@ test('a Round / מחזור column makes a game log: summed to a season, games ke
   assert.ok(parsed.warnings.some((w) => /ביותר מקבוצה אחת/.test(w) && /A/.test(w)));
   // A season file has no game log.
   assert.equal(parse('Player,Tm,MP,PTS\nA,X,800,300\nB,Y,700,200\n').gameLog, null);
+});
+
+test('round window defaults to the focal and preceding round and supports a wider window', () => {
+  assert.equal(gameLogExample.ok, true);
+  assert.equal(typeof BB.aggregateRoundWindow, 'function');
+  const lines = gameLogExample.gameLog.lines;
+  const expected = BB.aggregateGameLines(lines.filter((line) => line.round === 2 || line.round === 3));
+  assert.deepEqual(BB.aggregateRoundWindow(lines, 3), expected);
+
+  const wider = BB.aggregateGameLines(lines.filter((line) => line.round >= 1 && line.round <= 4));
+  assert.deepEqual(BB.aggregateRoundWindow(lines, 3, { before: 2, after: 1 }), wider);
+});
+
+test('round windows at the first and last rounds keep only existing rows', () => {
+  const lines = gameLogExample.gameLog.lines;
+  const first = BB.aggregateGameLines(lines.filter((line) => line.round === 1));
+  const last = BB.aggregateGameLines(lines.filter((line) => line.round === 14));
+  assert.deepEqual(BB.aggregateRoundWindow(lines, 1), first);
+  assert.deepEqual(BB.aggregateRoundWindow(lines, 14, { before: 1, after: 1 }), BB.aggregateGameLines(lines.filter((line) => line.round === 13 || line.round === 14)));
+  assert.ok(last.length > 0);
+});
+
+test('round windows skip a missing round without throwing', () => {
+  const lines = gameLogExample.gameLog.lines.filter((line) => line.round !== 4);
+  const expected = BB.aggregateGameLines(lines.filter((line) => line.round === 3));
+  assert.deepEqual(BB.aggregateRoundWindow(lines, 4), expected);
+});
+
+test('round-window points and minutes are summed from the selected game rows', () => {
+  const lines = gameLogExample.gameLog.lines;
+  const selected = lines.filter((line) => line.name === 'רכז דמו א1' && (line.round === 2 || line.round === 3));
+  const player = BB.aggregateRoundWindow(lines, 3).find((row) => row.name === 'רכז דמו א1');
+  assert.equal(player.points, selected.reduce((sum, line) => sum + line.points, 0));
+  assert.equal(player.minutes, selected.reduce((sum, line) => sum + line.minutes, 0));
 });
 
 test('start of season: the metric sees only the early rounds, the target only the later ones', () => {

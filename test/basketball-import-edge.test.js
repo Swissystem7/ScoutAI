@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
@@ -43,11 +41,7 @@ test('JSON-looking input is rejected as not CSV', () => {
 
 test('semicolon file with decimal commas parses decimal numbers', () => {
   const head = HEAD.split(',').join(';');
-  const lines = [
-    head,
-    'A;X;800,5;300,5;50;20;200;100;20;80',
-    'B;Y;700,25;200,25;40;15;150;90;15;75'
-  ];
+  const lines = [head, 'A;X;800,5;300,5;50;20;200;100;20;80', 'B;Y;700,25;200,25;40;15;150;90;15;75'];
   const parsed = parse(lines.join('\n'));
   assert.equal(parsed.ok, true);
   assert.equal(parsed.errors.length, 0);
@@ -89,12 +83,7 @@ test('duplicate column header keeps the first copy and warns once', () => {
 });
 
 test('row with an empty name is skipped with one error', () => {
-  const lines = [
-    HEAD,
-    row('A', 'X', 800, 300),
-    ',Y,700,200,50,20,200,100,20,80',
-    row('B', 'Y', 700, 200)
-  ];
+  const lines = [HEAD, row('A', 'X', 800, 300), ',Y,700,200,50,20,200,100,20,80', row('B', 'Y', 700, 200)];
   const parsed = parse(lines.join('\n'));
   assert.equal(parsed.ok, true);
   assert.equal(parsed.errors.length, 1);
@@ -123,12 +112,7 @@ test('summary and totals rows are skipped, not scored as players', () => {
 });
 
 test('unclosed quote drops that record with one error', () => {
-  const lines = [
-    HEAD,
-    row('A', 'X', 800, 300),
-    row('B', 'Y', 700, 200),
-    '"Bad,Y,700,200,50,20,200,100,20,80'
-  ];
+  const lines = [HEAD, row('A', 'X', 800, 300), row('B', 'Y', 700, 200), '"Bad,Y,700,200,50,20,200,100,20,80'];
   const parsed = parse(lines.join('\n'));
   assert.equal(parsed.ok, true);
   assert.equal(parsed.errors.length, 1);
@@ -139,12 +123,7 @@ test('unclosed quote drops that record with one error', () => {
 });
 
 test('same player pasted twice in one team warns and keeps both rows', () => {
-  const lines = [
-    HEAD,
-    row('A', 'X', 800, 300),
-    row('A', 'X', 700, 200),
-    row('B', 'Y', 600, 100)
-  ];
+  const lines = [HEAD, row('A', 'X', 800, 300), row('A', 'X', 700, 200), row('B', 'Y', 600, 100)];
   const parsed = parse(lines.join('\n'));
   assert.equal(parsed.ok, true);
   assert.equal(parsed.errors.length, 0);
@@ -152,13 +131,11 @@ test('same player pasted twice in one team warns and keeps both rows', () => {
   assert.match(parsed.warnings[0], /חוזר/);
   assert.ok(parsed.warnings[0].includes('A'));
   assert.deepEqual(names(parsed), ['A', 'A', 'B']);
-  assert.deepEqual(parsed.players.map((p) => p.points), [300, 200, 100]);
-  const mixed = [
-    HEAD,
-    row('A', 'X', 800, 300),
-    row('A', 'Y', 700, 200),
-    row('B', 'Y', 600, 100)
-  ];
+  assert.deepEqual(
+    parsed.players.map((p) => p.points),
+    [300, 200, 100]
+  );
+  const mixed = [HEAD, row('A', 'X', 800, 300), row('A', 'Y', 700, 200), row('B', 'Y', 600, 100)];
   const other = parse(mixed.join('\n'));
   assert.equal(other.errors.length, 0);
   assert.equal(other.warnings.length, 0);
@@ -205,7 +182,10 @@ test('aggregateGameLines sums standard and extra fields and counts played games'
   const a = totals.find((p) => p.name === 'A');
   const b = totals.find((p) => p.name === 'B');
   const c = totals.find((p) => p.name === 'C');
-  assert.deepEqual(totals.map((p) => p.name), ['A', 'B', 'C']);
+  assert.deepEqual(
+    totals.map((p) => p.name),
+    ['A', 'B', 'C']
+  );
   assert.equal(a.team, 'Y');
   assert.equal(a.teamCount, 2);
   assert.equal(a.games, 2);
@@ -221,11 +201,7 @@ test('aggregateGameLines sums standard and extra fields and counts played games'
 
 test('player with zero games in a per-game file is left unscaled and named', () => {
   const head = 'name,team,games,minutes,points,assists,turnovers,fga,rebounds,offRebounds,defRebounds';
-  const lines = [
-    head,
-    'A,X,30,32,20,5,2,15,8,2,6',
-    'B,Y,0,10,4,1,1,4,3,1,2'
-  ];
+  const lines = [head, 'A,X,30,32,20,5,2,15,8,2,6', 'B,Y,0,10,4,1,1,4,3,1,2'];
   const parsed = parse(lines.join('\n'));
   assert.equal(parsed.ok, true);
   assert.equal(parsed.perGame, true);
