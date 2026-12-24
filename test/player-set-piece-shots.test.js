@@ -1,5 +1,3 @@
-'use strict';
-
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { playerSetPieceShots } = require('../src/lib/player-set-piece-shots.js');
@@ -69,14 +67,7 @@ test('playerSetPieceShots: numeric player normalised', () => {
 });
 
 test('playerSetPieceShots: null and non-object records ignored', () => {
-  const events = [
-    null,
-    undefined,
-    'shot',
-    42,
-    true,
-    { player: 'Alice', type: 'shot', playPattern: 'from corner' }
-  ];
+  const events = [null, undefined, 'shot', 42, true, { player: 'Alice', type: 'shot', playPattern: 'from corner' }];
   assert.deepStrictEqual(playerSetPieceShots(events), [{ player: 'Alice', setPieceShots: 1 }]);
 });
 

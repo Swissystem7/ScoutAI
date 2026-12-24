@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Count set-piece shots per player.
  *
