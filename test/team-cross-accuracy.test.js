@@ -23,9 +23,7 @@ test('case‑insensitive type and outcome', () => {
     { team: 'X', type: 'cross', outcome: 'incomplete' }
   ];
   const res = teamCrossAccuracy(events);
-  assert.deepEqual(res, [
-    { team: 'X', crosses: 3, completed: 2, accuracy: 0.667 }
-  ]);
+  assert.deepEqual(res, [{ team: 'X', crosses: 3, completed: 2, accuracy: 0.667 }]);
 });
 
 test('ignore non‑cross types and missing fields', () => {
@@ -36,9 +34,7 @@ test('ignore non‑cross types and missing fields', () => {
     { team: 'Y', type: 'cross' } // missing outcome
   ];
   const res = teamCrossAccuracy(events);
-  assert.deepEqual(res, [
-    { team: 'Y', crosses: 1, completed: 0, accuracy: 0 }
-  ]);
+  assert.deepEqual(res, [{ team: 'Y', crosses: 1, completed: 0, accuracy: 0 }]);
 });
 
 test('accuracy rounding to three decimals', () => {
@@ -48,9 +44,7 @@ test('accuracy rounding to three decimals', () => {
     { team: 'Z', type: 'cross', outcome: 'incomplete' }
   ];
   const res = teamCrossAccuracy(events);
-  assert.deepEqual(res, [
-    { team: 'Z', crosses: 3, completed: 1, accuracy: 0.333 }
-  ]);
+  assert.deepEqual(res, [{ team: 'Z', crosses: 3, completed: 1, accuracy: 0.333 }]);
 });
 
 test('sorting by accuracy descending then team name ascending', () => {
@@ -79,9 +73,7 @@ test('non‑array input returns empty result', () => {
 });
 
 test('input array is not mutated', () => {
-  const events = [
-    { team: 'D', type: 'cross', outcome: 'complete' }
-  ];
+  const events = [{ team: 'D', type: 'cross', outcome: 'complete' }];
   const copy = JSON.parse(JSON.stringify(events));
   teamCrossAccuracy(events);
   assert.deepEqual(events, copy);

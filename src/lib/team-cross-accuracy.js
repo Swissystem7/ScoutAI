@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Compute cross accuracy per team.
  *
@@ -21,8 +19,7 @@ function teamCrossAccuracy(events) {
   for (const ev of events) {
     if (ev == null || typeof ev !== 'object') continue;
     const { team, type, outcome } = ev;
-    if (typeof team !== 'string' || team === '' ||
-        typeof type !== 'string') {
+    if (typeof team !== 'string' || team === '' || typeof type !== 'string') {
       continue;
     }
 
