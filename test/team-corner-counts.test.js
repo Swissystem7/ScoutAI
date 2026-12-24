@@ -61,9 +61,7 @@ test('sorts by corners descending then team name ascending', () => {
 });
 
 test('does not mutate the original events array', () => {
-  const events = [
-    { team: 'Team X', type: 'Pass', passType: 'Corner' }
-  ];
+  const events = [{ team: 'Team X', type: 'Pass', passType: 'Corner' }];
   const copy = JSON.parse(JSON.stringify(events));
   teamCornerCounts(events);
   assert.deepStrictEqual(events, copy);
