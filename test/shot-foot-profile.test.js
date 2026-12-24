@@ -24,9 +24,7 @@ test('header and other body parts ignored', () => {
     { playerId: 'p2', type: 'Shot', bodyPart: 'Left Foot' }
   ];
 
-  assert.deepEqual(shotFootProfile(events), [
-    { playerId: 'p2', leftFoot: 1, rightFoot: 0, total: 1 }
-  ]);
+  assert.deepEqual(shotFootProfile(events), [{ playerId: 'p2', leftFoot: 1, rightFoot: 0, total: 1 }]);
 });
 
 test('non-shot events ignored', () => {
@@ -36,9 +34,7 @@ test('non-shot events ignored', () => {
     { playerId: 'p2', type: 'Shot', bodyPart: 'Right Foot' }
   ];
 
-  assert.deepEqual(shotFootProfile(events), [
-    { playerId: 'p2', leftFoot: 0, rightFoot: 1, total: 1 }
-  ]);
+  assert.deepEqual(shotFootProfile(events), [{ playerId: 'p2', leftFoot: 0, rightFoot: 1, total: 1 }]);
 });
 
 test('missing playerId ignored', () => {
@@ -51,9 +47,7 @@ test('missing playerId ignored', () => {
     { playerId: 'p1', type: 'Shot', bodyPart: 'Right Foot' }
   ];
 
-  assert.deepEqual(shotFootProfile(events), [
-    { playerId: 'p1', leftFoot: 0, rightFoot: 1, total: 1 }
-  ]);
+  assert.deepEqual(shotFootProfile(events), [{ playerId: 'p1', leftFoot: 0, rightFoot: 1, total: 1 }]);
 });
 
 test('total sum equals leftFoot plus rightFoot', () => {
