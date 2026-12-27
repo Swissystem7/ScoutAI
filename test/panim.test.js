@@ -110,10 +110,8 @@ test('spec normalization and permalink hash handle panimWeight cleanly', () => {
   assert.ok(contribs.some((c) => c.key === 'panim'));
 });
 
-test('index.html contains PanimGuide slider, table column, and accessible labels', () => {
+test('the lab page has no face-reading slider or column, so an old pw= link cannot change a score', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.match(html, /id="panimWeight"/);
-  assert.match(html, /זיהוי שחקנים לפי חכמת הפנים \(PanimGuide\)/);
-  assert.match(html, /<th scope="col">חכמת פנים \(Panim\)<\/th>/);
-  assert.match(html, /<span class="badge">PanimGuide<\/span>/);
+  assert.doesNotMatch(html, /panim/i);
+  assert.doesNotMatch(html, /חכמת ה?פנים/);
 });
