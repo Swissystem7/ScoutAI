@@ -111,7 +111,7 @@ test('spec normalization and permalink hash handle panimWeight cleanly', () => {
 });
 
 test('the lab page has no face-reading slider or column, so an old pw= link cannot change a score', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'lab.html'), 'utf8');
   assert.doesNotMatch(html, /panim/i);
   assert.doesNotMatch(html, /חכמת ה?פנים/);
 });

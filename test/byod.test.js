@@ -50,7 +50,7 @@ const {
 } = require('../demo.js');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'lab.html'), 'utf8');
 const licence = fs.readFileSync(path.join(root, 'licence.html'), 'utf8');
 const offer = fs.readFileSync(path.join(root, 'offer.html'), 'utf8');
 const monetization = fs.readFileSync(path.join(root, 'MONETIZATION.md'), 'utf8');
@@ -1158,7 +1158,7 @@ test('a valid file whose players all fall under the minutes threshold says so at
   const half = parseUserDataset('name,minutes\nA,95\nB,45\nC,45\n', { attested: true });
   assert.deepEqual(under(half), ['אף שחקן לא עובר את סף הדקות (270): הדקות הגבוהות ביותר בקובץ הן 95 — הדירוג יהיה ריק; גם הסף הנמוך ביותר במעבדה (90 דקות) היה מכניס לכל היותר שחקן אחד — הקובץ קצר מדי לדירוג']);
 
-  // The threshold set in the lab before loading is the one audited (index.html passes it, as the slider's string).
+  // The threshold set in the lab before loading is the one audited (lab.html passes it, as the slider's string).
   assert.deepEqual(under(parseUserDataset('name,minutes\nA,300\nB,200\nC,100\n', { attested: true, minMinutes: 180 })), []);
   assert.equal(under(parseUserDataset('name,minutes\nA,300\nB,200\nC,100\n', { attested: true, minMinutes: '250' })).length, 1);
   // A season file is silent; so are files that already carry their own message (no minutes, one player, one readable value).
@@ -1170,7 +1170,7 @@ test('a valid file whose players all fall under the minutes threshold says so at
   const json = parseUserDataset(JSON.stringify({ players: [{ name: 'J', totalMinutesProxy: 90 }, { name: 'K', minutes: 90 }] }), { attested: true });
   assert.equal(under(json).length, 1, json.warnings.join(' | '));
 
-  // Direct audit, and the slider in index.html mirrors the constants the suggestion is built from.
+  // Direct audit, and the slider in lab.html mirrors the constants the suggestion is built from.
   assert.deepEqual(auditMinutesThreshold([{ name: 'A', minutes: 300 }, { name: 'B', minutes: 280 }], 270), []);
   assert.deepEqual(auditMinutesThreshold([{ name: 'A', minutes: 300 }, { name: 'B', minutes: 280 }], 290).length, 1);
   assert.deepEqual(auditMinutesThreshold([], 270), []);
