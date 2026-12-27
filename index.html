@@ -88,6 +88,24 @@
       table{font-size:.85rem}
       th,td{padding:8px 6px}
       .card{padding:16px}
+      /* Phone: wide tables become one card per row, so nothing is cut off or needs a sideways scroll. */
+      .stack,.stack tbody,.stack caption{display:block;width:100%}
+      .stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      .stack tr{display:grid;gap:4px 10px;padding:12px 8px;border-bottom:1px solid #c5d0c6}
+      .stack th,.stack td{padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+      .stack tr:hover th,.stack tr:hover td{background:none}
+      .stack tr.selected th,.stack tr.selected td,.stack tr.compared th,.stack tr.compared td,.stack tr.hl th,.stack tr.hl td{outline:0;background:none}
+      .stack tr.selected{outline:3px solid #145c3d;outline-offset:-3px;background:#e6f3ea}
+      .stack tr.compared{outline:2px dashed #8a5a00;outline-offset:-2px;background:#fff8e8}
+      .stack tr.hl{outline:2px solid #8a5a00;outline-offset:-2px;background:#fff8e8}
+      .stack [data-label]::before{content:attr(data-label) " ";color:#3d4a42;font-size:.8rem}
+      .rank-stack tr{grid-template-columns:repeat(12,1fr)}
+      .rank-stack th{grid-area:1/1/2/3;font-size:1.05rem}.rank-stack .c-name{grid-area:1/3/2/10;font-weight:700}
+      .rank-stack .c-name .muted{font-weight:400}.rank-stack .c-score{grid-area:1/10/2/13;text-align:end;font-size:1.05rem}
+      .rank-stack .c-score .badge{display:none}
+      .rank-stack .c-team{grid-area:2/3/3/9}.rank-stack .c-min{grid-area:2/9/3/13;text-align:end}
+      .rank-stack .c-part{grid-row:3;grid-column:span 3}.rank-stack .c-part:nth-child(7){grid-column:span 5;text-align:center}.rank-stack .c-part:nth-child(8){grid-column:span 4;text-align:end}
+      .explorer-stack tr{grid-template-columns:1fr 1fr}.explorer-stack th{grid-column:1/-1}
     }
     @media(max-height:760px){.banner{position:static}}
   </style>
@@ -507,17 +525,17 @@
       const compared = spec.compareId && row.id === spec.compareId;
       const cls = selected ? 'selected' : compared ? 'compared' : '';
       const rowTag = row.provenance || tag;
-      return '<tr data-id="' + escapeHtml(row.id) + '" tabindex="0"' +
+      return '<tr role="row" data-id="' + escapeHtml(row.id) + '" tabindex="0"' +
         (cls ? ' class="' + cls + '"' : '') +
         ' aria-selected="' + (selected ? 'true' : 'false') + '">' +
-        '<th scope="row">' + escapeHtml(row.rank) + '<div class="muted">' + deltaCell(row.deltaRank) + '</div></th>' +
-        '<td>' + escapeHtml(row.name) + '<div class="muted">' + escapeHtml(row.positionGroup) + ' · ' + escapeHtml(row.position || '') + '</div></td>' +
-        '<td>' + escapeHtml(row.team || '—') + '</td>' +
-        '<td>' + escapeHtml(row.minutes) + '</td>' +
-        '<td><span class="badge">' + escapeHtml(rowTag) + '</span> <strong>' + escapeHtml(row.score) + '</strong><div class="muted">' + deltaCell(row.deltaScore) + '</div></td>' +
-        '<td>' + escapeHtml(row.components.grit) + '</td>' +
-        '<td>' + escapeHtml(row.components.involvement) + '</td>' +
-        '<td>' + escapeHtml(row.components.clutch) + '</td>' +
+        '<th role="rowheader" scope="row">' + escapeHtml(row.rank) + '<div class="muted">' + deltaCell(row.deltaRank) + '</div></th>' +
+        '<td role="cell" class="c-name">' + escapeHtml(row.name) + '<div class="muted">' + escapeHtml(row.positionGroup) + ' · ' + escapeHtml(row.position || '') + '</div></td>' +
+        '<td role="cell" class="c-team">' + escapeHtml(row.team || '—') + '</td>' +
+        '<td role="cell" class="c-min" data-label="דקות">' + escapeHtml(row.minutes) + '</td>' +
+        '<td role="cell" class="c-score"><span class="badge">' + escapeHtml(rowTag) + '</span> <strong>' + escapeHtml(row.score) + '</strong><div class="muted">' + deltaCell(row.deltaScore) + '</div></td>' +
+        '<td role="cell" class="c-part" data-label="Grit">' + escapeHtml(row.components.grit) + '</td>' +
+        '<td role="cell" class="c-part" data-label="Involvement">' + escapeHtml(row.components.involvement) + '</td>' +
+        '<td role="cell" class="c-part" data-label="Clutch">' + escapeHtml(row.components.clutch) + '</td>' +
       '</tr>';
     }).join('');
     const rawQuery = searchInput ? searchInput.value.trim() : '';
@@ -526,12 +544,12 @@
       : (query ? 'דירוג שחקנים לפי המדד הנוכחי, שכבת ' + tag + ' (סינון: "' + escapeHtml(rawQuery) + '")' : 'דירוג שחקנים לפי המדד הנוכחי, שכבת ' + tag);
     const caption = captionBase + (posVal ? ' — ' + escapeHtml(posLabel) : '');
     tableRoot.innerHTML =
-      '<table aria-describedby="tableStatus">' +
+      '<table role="table" class="stack rank-stack" aria-describedby="tableStatus">' +
         '<caption>' + caption + '</caption>' +
-        '<thead><tr>' +
-          '<th scope="col">דירוג ושינוי</th><th scope="col">שם</th><th scope="col">קבוצה</th><th scope="col">דקות</th>' +
-          '<th scope="col">ציון ושינוי</th><th scope="col">Grit</th><th scope="col">Involvement</th><th scope="col">Clutch</th>' +
-        '</tr></thead><tbody>' + body + '</tbody></table>';
+        '<thead role="rowgroup"><tr role="row">' +
+          '<th role="columnheader" scope="col">דירוג ושינוי</th><th role="columnheader" scope="col">שם</th><th role="columnheader" scope="col">קבוצה</th><th role="columnheader" scope="col">דקות</th>' +
+          '<th role="columnheader" scope="col">ציון ושינוי</th><th role="columnheader" scope="col">Grit</th><th role="columnheader" scope="col">Involvement</th><th role="columnheader" scope="col">Clutch</th>' +
+        '</tr></thead><tbody role="rowgroup">' + body + '</tbody></table>';
   }
 
   function renderLesson(current) {
@@ -837,27 +855,27 @@
       return;
     }
     root.innerHTML =
-      '<table aria-describedby="explorerStatus">' +
+      '<table role="table" class="stack explorer-stack" aria-describedby="explorerStatus">' +
         '<caption>ספירות מ-' + escapeHtml(explorer.player.name) + ' ב־' +
           escapeHtml(explorer.dataset || (current.source && current.source.dataset) || 'user-upload') +
           ' · ' + escapeHtml(explorer.provenance || current.provenance || '') +
           (onlyUsed ? ' (שדות הציון בלבד)' : '') + '</caption>' +
-        '<thead><tr>' +
-          '<th scope="col">שדה</th><th scope="col">סוג StatsBomb</th><th scope="col">ספירה</th>' +
-          '<th scope="col">/90 מחושב</th><th scope="col">/90 בקובץ</th>' +
-          '<th scope="col">תקרה</th><th scope="col">סקייל</th><th scope="col">נכנס ל</th>' +
-        '</tr></thead><tbody>' +
+        '<thead role="rowgroup"><tr role="row">' +
+          '<th role="columnheader" scope="col">שדה</th><th role="columnheader" scope="col">סוג StatsBomb</th><th role="columnheader" scope="col">ספירה</th>' +
+          '<th role="columnheader" scope="col">/90 מחושב</th><th role="columnheader" scope="col">/90 בקובץ</th>' +
+          '<th role="columnheader" scope="col">תקרה</th><th role="columnheader" scope="col">סקייל</th><th role="columnheader" scope="col">נכנס ל</th>' +
+        '</tr></thead><tbody role="rowgroup">' +
         rows.map(function (row) {
-          return '<tr id="field-' + escapeHtml(row.key) + '" data-field="' + escapeHtml(row.key) + '"' +
+          return '<tr role="row" id="field-' + escapeHtml(row.key) + '" data-field="' + escapeHtml(row.key) + '"' +
             (row.usedInScore ? '' : ' class="unused"') + '>' +
-            '<th scope="row"><code>' + escapeHtml(row.filePath) + '</code><div class="muted">' + escapeHtml(row.label) + '</div></th>' +
-            '<td>' + escapeHtml(row.type) + '</td>' +
-            '<td>' + escapeHtml(row.total) + '</td>' +
-            '<td>' + escapeHtml(row.per90) + '</td>' +
-            '<td>' + escapeHtml(row.per90File == null ? '—' : row.per90File) + '</td>' +
-            '<td>' + escapeHtml(row.cap == null ? '—' : row.cap) + (row.capped ? ' <span class="down">חתוך</span>' : '') + '</td>' +
-            '<td>' + escapeHtml(row.scaled == null ? '—' : row.scaled) + '</td>' +
-            '<td>' + escapeHtml(row.feeds) + '</td></tr>';
+            '<th role="rowheader" scope="row"><code>' + escapeHtml(row.filePath) + '</code><div class="muted">' + escapeHtml(row.label) + '</div></th>' +
+            '<td role="cell" data-label="סוג StatsBomb">' + escapeHtml(row.type) + '</td>' +
+            '<td role="cell" data-label="ספירה">' + escapeHtml(row.total) + '</td>' +
+            '<td role="cell" data-label="/90 מחושב">' + escapeHtml(row.per90) + '</td>' +
+            '<td role="cell" data-label="/90 בקובץ">' + escapeHtml(row.per90File == null ? '—' : row.per90File) + '</td>' +
+            '<td role="cell" data-label="תקרה">' + escapeHtml(row.cap == null ? '—' : row.cap) + (row.capped ? ' <span class="down">חתוך</span>' : '') + '</td>' +
+            '<td role="cell" data-label="סקייל">' + escapeHtml(row.scaled == null ? '—' : row.scaled) + '</td>' +
+            '<td role="cell" data-label="נכנס ל">' + escapeHtml(row.feeds) + '</td></tr>';
         }).join('') + '</tbody></table>';
   }
 
