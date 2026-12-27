@@ -1,4 +1,9 @@
-# `OT` is the position-group code for "other / unrecognised position"
-# (alongside GK, DF, MF, FW, UT and G, F, C) in demo.js and basketball.js.
-[default.extend-identifiers]
+# 'OT' is the "other positions" group code (see demo.js POSITION_FILTER_GROUPS), not a typo.
+# It also appears unquoted (comments, labels like "(OT)", object keys), so allow the word itself.
+[default.extend-words]
 OT = "OT"
+
+# PNG icons are binary; a random byte run is not a word.
+[type.png]
+extend-glob = ["*.png"]
+check-file = false

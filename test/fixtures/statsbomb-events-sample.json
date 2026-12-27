@@ -1,0 +1,86 @@
+[
+  {
+    "id": "e1",
+    "index": 1,
+    "type": { "id": 35, "name": "Starting XI" },
+    "team": { "id": 1, "name": "Blue FC" }
+  },
+  {
+    "id": "e2",
+    "index": 2,
+    "type": { "id": 30, "name": "Pass" },
+    "team": { "id": 1, "name": "Blue FC" },
+    "player": { "id": 10, "name": "Avi Cohen" },
+    "location": [62.0, 40.0],
+    "pass": { "end_location": [101.0, 38.0], "through_ball": true, "shot_assist": true }
+  },
+  {
+    "id": "e3",
+    "index": 3,
+    "type": { "id": 16, "name": "Shot" },
+    "team": { "id": 1, "name": "Blue FC" },
+    "player": { "id": 9, "name": "Dana Levi" },
+    "location": [102.0, 39.0],
+    "shot": { "statsbomb_xg": 0.31, "outcome": { "name": "Saved" } }
+  },
+  {
+    "id": "e4",
+    "index": 4,
+    "type": { "id": 17, "name": "Pressure" },
+    "team": { "id": 2, "name": "Red United" },
+    "player": { "id": 22, "name": "Omer Katz" },
+    "location": [18.0, 41.0]
+  },
+  {
+    "id": "e5",
+    "index": 5,
+    "type": { "id": 30, "name": "Pass" },
+    "team": { "id": 2, "name": "Red United" },
+    "player": { "id": 21, "name": "Noa Bar" },
+    "location": [70.0, 20.0],
+    "pass": { "end_location": [110.0, 36.0], "goal_assist": true }
+  },
+  {
+    "id": "e6",
+    "index": 6,
+    "type": { "id": 16, "name": "Shot" },
+    "team": { "id": 2, "name": "Red United" },
+    "player": { "id": 22, "name": "Omer Katz" },
+    "location": [110.0, 36.0],
+    "shot": { "statsbomb_xg": 0.45, "outcome": { "name": "Goal" } }
+  },
+  {
+    "id": "e7",
+    "index": 7,
+    "type": { "id": 17, "name": "Pressure" },
+    "team": { "id": 1, "name": "Blue FC" },
+    "player": { "id": 9, "name": "Dana Levi" },
+    "location": [95.0, 30.0]
+  },
+  {
+    "id": "e8",
+    "index": 8,
+    "type": { "id": 17, "name": "Pressure" },
+    "team": { "id": 1, "name": "Blue FC" },
+    "player": { "id": 10, "name": "Avi Cohen" },
+    "location": [55.0, 60.0]
+  },
+  {
+    "id": "e9",
+    "index": 9,
+    "type": { "id": 16, "name": "Shot" },
+    "team": { "id": 1, "name": "Blue FC" },
+    "player": { "id": 10, "name": "Avi Cohen" },
+    "location": [96.0, 50.0],
+    "shot": { "statsbomb_xg": 0.04 }
+  },
+  {
+    "id": "e10",
+    "index": 10,
+    "type": { "id": 30, "name": "Pass" },
+    "team": { "id": 1, "name": "Blue FC" },
+    "player": { "id": 9, "name": "Dana Levi" },
+    "location": [30.0, 10.0],
+    "pass": { "end_location": [50.0, 12.0] }
+  }
+]

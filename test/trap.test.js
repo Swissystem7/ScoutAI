@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
 const Trap = require('../trap.js');
 
 const root = path.join(__dirname, '..');
@@ -465,4 +466,371 @@ test('homepageMetricContext with any value changed tunes after seeing rank', () 
   assert.equal(moved2.tunedAfterSeeingRank, true);
   const moved3 = Trap.homepageMetricContext({ grit: 40, involvement: 30, clutch: 31 });
   assert.equal(moved3.tunedAfterSeeingRank, true);
+});
+
+test('UMD wrapper assigns ScoutAITrap to the global when CommonJS is absent (trap.js line 4)', () => {
+  const source = fs.readFileSync(path.join(root, 'trap.js'), 'utf8');
+  const sandbox = {};
+  vm.runInNewContext(source, sandbox, { filename: path.join(root, 'trap.js') });
+  assert.ok(sandbox.ScoutAITrap);
+  assert.equal(typeof sandbox.ScoutAITrap.clamp, 'function');
+  assert.equal(sandbox.ScoutAITrap.clamp(150, 0, 100), 100);
+  assert.equal(sandbox.ScoutAITrap.DEFAULT_INVENTED_NAME, Trap.DEFAULT_INVENTED_NAME);
+  assert.equal(typeof sandbox.ScoutAITrap.normalizeInventedSpec, 'function');
+});
+
+test('clamp treats non-numeric, NaN and infinite input as lo', () => {
+  assert.equal(Trap.clamp('abc', 0, 100), 0);
+  assert.equal(Trap.clamp('12px', 0, 100), 0);
+  assert.equal(Trap.clamp(NaN, 10, 20), 10);
+  assert.equal(Trap.clamp(Infinity, 10, 20), 10);
+  assert.equal(Trap.clamp(-Infinity, 10, 20), 10);
+  assert.equal(Trap.clamp('Infinity', 0, 100), 0);
+  assert.equal(Trap.clamp('-Infinity', 0, 100), 0);
+  assert.equal(Trap.clamp(undefined, -5, 5), -5);
+  assert.equal(Trap.clamp({}, 0, 100), 0);
+});
+
+test('clamp coerces numeric strings and bounds out-of-range values', () => {
+  assert.equal(Trap.clamp('42', 0, 100), 42);
+  assert.equal(Trap.clamp(' 75 ', 0, 100), 75);
+  assert.equal(Trap.clamp('', 0, 100), 0);
+  assert.equal(Trap.clamp(null, 0, 100), 0);
+  assert.equal(Trap.clamp(null, 10, 20), 10);
+  assert.equal(Trap.clamp([], 0, 100), 0);
+  assert.equal(Trap.clamp([50], 0, 100), 50);
+  assert.equal(Trap.clamp(true, 0, 100), 1);
+  assert.equal(Trap.clamp(false, 0, 100), 0);
+  assert.equal(Trap.clamp(5, 10, 20), 10);
+  assert.equal(Trap.clamp(25, 10, 20), 20);
+  assert.equal(Trap.clamp(15, 10, 20), 15);
+  assert.equal(Trap.clamp(1e9, 0, 100), 100);
+  assert.equal(Trap.clamp(-1e9, 0, 100), 0);
+});
+
+test('round1 and round2 coerce strings and propagate NaN and Infinity', () => {
+  assert.equal(Trap.round1(2.25), 2.3);
+  assert.equal(Trap.round1('2.25'), 2.3);
+  assert.equal(Trap.round2('2.25'), 2.25);
+  assert.ok(Number.isNaN(Trap.round1(NaN)));
+  assert.ok(Number.isNaN(Trap.round1('abc')));
+  assert.ok(Number.isNaN(Trap.round2(undefined)));
+  assert.equal(Trap.round1(Infinity), Infinity);
+  assert.equal(Trap.round2(-Infinity), -Infinity);
+});
+
+test('mean ignores non-finite entries and treats null and empty string as 0', () => {
+  assert.equal(Trap.mean([10, 20, 30]), 20);
+  assert.equal(Trap.mean(['10', '20']), 15);
+  assert.equal(Trap.mean([10, 'x', NaN, Infinity, -Infinity]), 10);
+  assert.equal(Trap.mean([null, 10]), 5);
+  assert.equal(Trap.mean(['', 10]), 5);
+  assert.equal(Trap.mean([undefined, 10]), 10);
+  assert.equal(Trap.mean(), 0);
+  assert.equal(Trap.mean([NaN, 'abc']), 0);
+});
+
+test('archivedHandFedScore handles empty and non-numeric feature maps', () => {
+  assert.equal(Trap.archivedHandFedScore({}), 0);
+  assert.equal(Trap.archivedHandFedScore(null), 0);
+  assert.equal(Trap.archivedHandFedScore(undefined), 0);
+  assert.equal(Trap.archivedHandFedScore({ a: 0.5, b: 1 }), 75);
+  assert.equal(Trap.archivedHandFedScore({ a: 'x', b: 1 }), 100);
+  assert.equal(Trap.archivedHandFedScore({ a: NaN, b: 0.5 }), 50);
+});
+
+test('defaultValues clamps non-finite and out-of-range fill values', () => {
+  const one = [{ id: 'a' }];
+  assert.deepEqual(Trap.defaultValues(one, NaN), { a: 0 });
+  assert.deepEqual(Trap.defaultValues(one, Infinity), { a: 0 });
+  assert.deepEqual(Trap.defaultValues(one, -Infinity), { a: 0 });
+  assert.deepEqual(Trap.defaultValues(one, 'abc'), { a: 0 });
+  assert.deepEqual(Trap.defaultValues(one, '75'), { a: 75 });
+  assert.deepEqual(Trap.defaultValues(one, 150), { a: 100 });
+  assert.deepEqual(Trap.defaultValues(one, -5), { a: 0 });
+  assert.deepEqual(Trap.defaultValues(one, null), { a: 50 });
+  assert.deepEqual(Trap.defaultValues(one, undefined), { a: 50 });
+});
+
+test('defaultValues only the exact attic mode ignores fill', () => {
+  const one = [{ id: 'a' }];
+  assert.deepEqual(Trap.defaultValues(one, NaN, 'attic'), { a: 50 });
+  assert.deepEqual(Trap.defaultValues(one, 75, 'attic'), { a: 50 });
+  assert.deepEqual(Trap.defaultValues(one, 75, 'Attic'), { a: 75 });
+  assert.deepEqual(Trap.defaultValues(one, 75, 'atticUpside'), { a: 75 });
+  assert.deepEqual(Trap.defaultValues(one, 75, 'linear'), { a: 75 });
+  assert.deepEqual(Trap.defaultValues(null, NaN), {});
+  assert.deepEqual(Trap.defaultValues(undefined, 75, 'attic'), {});
+});
+
+test('normalizeInventedSpec clamps weight from non-finite and out-of-range input', () => {
+  const one = [{ id: 'a' }];
+  assert.equal(Trap.normalizeInventedSpec({ weight: NaN }, one).weight, 0);
+  assert.equal(Trap.normalizeInventedSpec({ weight: Infinity }, one).weight, 0);
+  assert.equal(Trap.normalizeInventedSpec({ weight: -Infinity }, one).weight, 0);
+  assert.equal(Trap.normalizeInventedSpec({ weight: 'abc' }, one).weight, 0);
+  assert.equal(Trap.normalizeInventedSpec({ weight: undefined }, one).weight, 0);
+  assert.equal(Trap.normalizeInventedSpec({ weight: null }, one).weight, 0);
+  assert.equal(Trap.normalizeInventedSpec({}, one).weight, 0);
+  assert.equal(Trap.normalizeInventedSpec({ weight: -20 }, one).weight, 0);
+  assert.equal(Trap.normalizeInventedSpec({ weight: 150 }, one).weight, 100);
+  assert.equal(Trap.normalizeInventedSpec({ weight: '80' }, one).weight, 80);
+  assert.equal(Trap.normalizeInventedSpec({ weight: 33.36 }, one).weight, 33.4);
+  assert.equal(Trap.normalizeInventedSpec({ weight: 0 }, one).weight, 0);
+  assert.equal(Trap.normalizeInventedSpec({ weight: 100 }, one).weight, 100);
+});
+
+test('normalizeInventedSpec keeps only the exact atticUpside mode', () => {
+  const one = [{ id: 'a' }];
+  assert.equal(Trap.normalizeInventedSpec({ mode: 'atticUpside' }, one).mode, 'atticUpside');
+  assert.equal(Trap.normalizeInventedSpec({ mode: 'linear' }, one).mode, 'linear');
+  assert.equal(Trap.normalizeInventedSpec({ mode: 'attic' }, one).mode, 'linear');
+  assert.equal(Trap.normalizeInventedSpec({ mode: 'AtticUpside' }, one).mode, 'linear');
+  assert.equal(Trap.normalizeInventedSpec({ mode: 'ATTICUPSIDE' }, one).mode, 'linear');
+  assert.equal(Trap.normalizeInventedSpec({ mode: '' }, one).mode, 'linear');
+  assert.equal(Trap.normalizeInventedSpec({ mode: ' atticUpside' }, one).mode, 'linear');
+  assert.equal(Trap.normalizeInventedSpec({ mode: undefined }, one).mode, 'linear');
+  assert.equal(Trap.normalizeInventedSpec({ mode: null }, one).mode, 'linear');
+  assert.equal(Trap.normalizeInventedSpec({ mode: 42 }, one).mode, 'linear');
+  assert.equal(Trap.normalizeInventedSpec({}, one).mode, 'linear');
+  assert.equal(Trap.normalizeInventedSpec(null, one).mode, 'linear');
+});
+
+test('normalizeInventedSpec normalizes missing and long names', () => {
+  const one = [{ id: 'a' }];
+  assert.equal(Trap.normalizeInventedSpec({}, one).name, Trap.DEFAULT_INVENTED_NAME);
+  assert.equal(Trap.normalizeInventedSpec({ name: '' }, one).name, Trap.DEFAULT_INVENTED_NAME);
+  assert.equal(Trap.normalizeInventedSpec({ name: null }, one).name, Trap.DEFAULT_INVENTED_NAME);
+  assert.equal(Trap.normalizeInventedSpec({ name: undefined }, one).name, Trap.DEFAULT_INVENTED_NAME);
+  assert.equal(Trap.normalizeInventedSpec(null, one).name, Trap.DEFAULT_INVENTED_NAME);
+  assert.equal(Trap.normalizeInventedSpec({ name: 0 }, one).name, '0');
+  assert.equal(Trap.normalizeInventedSpec({ name: 123 }, one).name, '123');
+  const long = Trap.normalizeInventedSpec({ name: 'x'.repeat(100) }, one);
+  assert.equal(long.name.length, 80);
+  assert.equal(long.name, 'x'.repeat(80));
+});
+
+test('normalizeInventedSpec clamps per-player values and keeps 50 for missing ones', () => {
+  const result = Trap.normalizeInventedSpec({
+    weight: 50,
+    values: { hold: 150, flash: -5, box: NaN, cb: Infinity, am: 'abc', fb: '85.26', st2: null, dm: undefined }
+  }, Trap.SANDBOX_PLAYERS);
+  assert.equal(result.values.hold, 100);
+  assert.equal(result.values.flash, 0);
+  assert.equal(result.values.box, 0);
+  assert.equal(result.values.cb, 0);
+  assert.equal(result.values.am, 0);
+  assert.equal(result.values.fb, 85.3);
+  assert.equal(result.values.st2, 50);
+  assert.equal(result.values.dm, 50);
+});
+
+test('normalizeInventedSpec ignores non-object values and falls back to the sandbox roster', () => {
+  const fromString = Trap.normalizeInventedSpec({ weight: 10, values: 'nope' }, Trap.SANDBOX_PLAYERS);
+  assert.ok(Object.values(fromString.values).every((value) => value === 50));
+  const fromNumber = Trap.normalizeInventedSpec({ weight: 10, values: 42 }, Trap.SANDBOX_PLAYERS);
+  assert.ok(Object.values(fromNumber.values).every((value) => value === 50));
+  const fromNull = Trap.normalizeInventedSpec({ weight: 10, values: null }, Trap.SANDBOX_PLAYERS);
+  assert.ok(Object.values(fromNull.values).every((value) => value === 50));
+  assert.equal(Object.keys(Trap.normalizeInventedSpec({ weight: 10 }, []).values).length, 8);
+  assert.equal(Object.keys(Trap.normalizeInventedSpec({ weight: 10 }, null).values).length, 8);
+  assert.equal(Object.keys(Trap.normalizeInventedSpec({ weight: 10 }, undefined).values).length, 8);
+  const noSpec = Trap.normalizeInventedSpec(null, null);
+  assert.equal(noSpec.weight, 0);
+  assert.equal(Object.keys(noSpec.values).length, 8);
+  assert.ok(Object.values(noSpec.values).every((value) => value === 50));
+});
+
+test('invented lookup prefers the spec value over archivedInvented (via atticStyleUpside)', () => {
+  // With statScore 0 and no momentumRaw the attic score is round(sqrt(invented * 100)).
+  const player = { id: 'p', statScore: 0, archivedInvented: 64 };
+  assert.equal(Trap.atticStyleUpside(player, { values: { p: 81 } }), 90);
+  assert.equal(Trap.atticStyleUpside(player, { values: { p: '81' } }), 90);
+  assert.equal(Trap.atticStyleUpside(player, { values: { p: 150 } }), 100);
+  assert.equal(Trap.atticStyleUpside(player, { values: { p: -20 } }), 0);
+});
+
+test('invented lookup falls back to archivedInvented when the spec value is missing or non-finite (trap.js line 214)', () => {
+  const player = { id: 'p', statScore: 0, archivedInvented: 64 };
+  assert.equal(Trap.atticStyleUpside(player, { values: {} }), 80);
+  assert.equal(Trap.atticStyleUpside(player, { values: { other: 100 } }), 80);
+  assert.equal(Trap.atticStyleUpside(player, { values: { p: NaN } }), 80);
+  assert.equal(Trap.atticStyleUpside(player, { values: { p: 'abc' } }), 80);
+  assert.equal(Trap.atticStyleUpside(player, { values: { p: Infinity } }), 80);
+  assert.equal(Trap.atticStyleUpside(player, { values: { p: undefined } }), 80);
+  const stringArchived = { id: 'p', statScore: 0, archivedInvented: '81' };
+  assert.equal(Trap.atticStyleUpside(stringArchived, { values: {} }), 90);
+});
+
+test('invented lookup returns the default 50 when spec and archive are both unusable (trap.js line 215)', () => {
+  assert.equal(Trap.atticStyleUpside({ id: 'p', statScore: 0 }, { values: {} }), 71);
+  assert.equal(Trap.atticStyleUpside({ id: 'p', statScore: 0, archivedInvented: NaN }, { values: { p: 'abc' } }), 71);
+  assert.equal(Trap.atticStyleUpside({ id: 'p', statScore: 0, archivedInvented: 'abc' }, { values: {} }), 71);
+  assert.equal(Trap.atticStyleUpside({ id: 'p', statScore: 0, archivedInvented: Infinity }, { values: { p: Infinity } }), 71);
+});
+
+test('invented lookup treats null spec and archive values as 0 and a missing spec as 0', () => {
+  const player = { id: 'p', statScore: 0, archivedInvented: 81 };
+  assert.equal(Trap.atticStyleUpside(player, { values: { p: null } }), 0);
+  assert.equal(Trap.atticStyleUpside(player, null), 0);
+  assert.equal(Trap.atticStyleUpside(player, undefined), 0);
+  assert.equal(Trap.atticStyleUpside(player, {}), 0);
+  const nullArchived = { id: 'p', statScore: 0, archivedInvented: null };
+  assert.equal(Trap.atticStyleUpside(nullArchived, { values: {} }), 0);
+});
+
+test('atticStyleUpside uses momentumRaw when finite and falls back to invented otherwise', () => {
+  const base = { id: 'p', statScore: 0 };
+  assert.equal(Trap.atticStyleUpside({ id: 'p', statScore: 0, momentumRaw: 0 }, { values: { p: 100 } }), 74);
+  assert.equal(Trap.atticStyleUpside({ id: 'p', statScore: 0, momentumRaw: 'abc' }, { values: { p: 100 } }), 100);
+  assert.equal(Trap.atticStyleUpside(base, { values: { p: 100 } }), 100);
+  assert.equal(Trap.atticStyleUpside({ id: 'p', statScore: 0, momentumRaw: '100' }, { values: { p: 0 } }), 67);
+  assert.equal(Trap.atticStyleUpside({ id: 'p', statScore: 100, momentumRaw: 100 }, { values: { p: 100 } }), 0);
+  assert.equal(Trap.atticStyleUpside({ id: 'p', statScore: 75 }, { values: { p: 64 } }), 40);
+});
+
+test('linearScore follows the clamped weight for non-finite and out-of-range weights', () => {
+  const player = { id: 'a', statScore: 80 };
+  assert.equal(Trap.linearScore(player, { weight: 0, values: { a: 0 } }), 80);
+  assert.equal(Trap.linearScore(player, { weight: NaN, values: { a: 0 } }), 80);
+  assert.equal(Trap.linearScore(player, { weight: Infinity, values: { a: 0 } }), 80);
+  assert.equal(Trap.linearScore(player, { weight: -50, values: { a: 0 } }), 80);
+  assert.equal(Trap.linearScore(player, { weight: 150, values: { a: 30 } }), 30);
+  assert.equal(Trap.linearScore(player, { weight: 25, values: { a: 40 } }), 70);
+  assert.equal(Trap.linearScore({ id: 'a', statScore: '80' }, { weight: 100, values: { a: '40' } }), 40);
+});
+
+test('playerScore dispatches on the normalized mode and ignores weight in attic mode', () => {
+  const player = { id: 'a', statScore: 50, momentumRaw: 100 };
+  assert.equal(Trap.playerScore(player, { weight: 0, values: { a: 100 }, mode: 'linear' }), 50);
+  assert.equal(Trap.playerScore(player, { weight: 0, values: { a: 100 }, mode: 'atticUpside' }), 71);
+  assert.equal(Trap.playerScore(player, { weight: 100, values: { a: 100 }, mode: 'atticUpside' }), 71);
+  assert.equal(Trap.playerScore(player, { weight: 0, values: { a: 100 }, mode: 'anything-else' }), 50);
+  assert.equal(Trap.playerScore(player, { weight: 0, values: { a: 100 } }), 50);
+  assert.equal(Trap.playerScore({ id: 'a', statScore: 72 }, undefined), 72);
+  assert.equal(Trap.playerScore({ id: 'a', statScore: 72 }, null), 72);
+  assert.equal(Trap.playerScore({ id: 'a', statScore: 72 }, {}), 72);
+});
+
+test('rankRoster and deriveRanking handle missing specs and empty rosters', () => {
+  assert.deepEqual(Trap.rankRoster([], null), []);
+  assert.deepEqual(Trap.rankRoster(null, null), []);
+  const byStat = Trap.rankRoster(Trap.SANDBOX_PLAYERS, undefined);
+  assert.equal(byStat[0].id, 'flash');
+  assert.equal(byStat[byStat.length - 1].id, 'st2');
+  const empty = Trap.deriveRanking([], { weight: 50 });
+  assert.deepEqual(empty.rows, []);
+  assert.deepEqual(empty.baseline, []);
+  assert.deepEqual(empty.swings, []);
+  assert.equal(empty.leader, null);
+  assert.equal(empty.baselineLeader, null);
+  assert.equal(Trap.deriveRanking().rows.length, 8);
+  assert.equal(Trap.deriveRanking().leader.id, 'flash');
+});
+
+test('attachDeltas, rankingSwings and atticConclusionHolds handle empty and missing input', () => {
+  assert.deepEqual(Trap.attachDeltas(null, null), []);
+  assert.deepEqual(Trap.attachDeltas(undefined, undefined), []);
+  assert.deepEqual(Trap.attachDeltas([], [{ id: 'x', rank: 1, score: 1 }]), []);
+  assert.deepEqual(Trap.rankingSwings(null), []);
+  assert.deepEqual(Trap.rankingSwings(undefined), []);
+  assert.deepEqual(Trap.rankingSwings([{ deltaRank: 0 }, { deltaRank: 0 }]), []);
+  assert.equal(Trap.atticConclusionHolds(null), false);
+  assert.equal(Trap.atticConclusionHolds([]), false);
+  assert.equal(Trap.atticConclusionHolds([{ role: 'control', score: 10 }]), false);
+  assert.equal(Trap.atticConclusionHolds([{ role: 'control', score: 10 }, { role: 'grinder', score: 20 }]), false);
+});
+
+test('atticConclusionHolds needs every grinder strictly above the control', () => {
+  const holds = [
+    { role: 'control', score: 50 },
+    { role: 'grinder', score: 60 },
+    { role: 'grinder', score: 70 }
+  ];
+  assert.equal(Trap.atticConclusionHolds(holds), true);
+  const tied = [
+    { role: 'control', score: 50 },
+    { role: 'grinder', score: 50 },
+    { role: 'grinder', score: 70 }
+  ];
+  assert.equal(Trap.atticConclusionHolds(tied), false);
+  const byName = [
+    { name: 'Flashy Winger (control)', score: 10 },
+    { role: 'grinder', score: 20 },
+    { role: 'grinder', score: 30 }
+  ];
+  assert.equal(Trap.atticConclusionHolds(byName), true);
+});
+
+test('rankRoster breaks score ties by Hebrew name order with sequential ranks', () => {
+  const roster = [
+    { id: 'b', name: 'בית', statScore: 60 },
+    { id: 'a', name: 'אלף', statScore: 60 },
+    { id: 'g', name: 'גימל', statScore: 60 }
+  ];
+  const rows = Trap.rankRoster(roster, { weight: 0 });
+  assert.deepEqual(rows.map((row) => row.name), ['אלף', 'בית', 'גימל']);
+  assert.deepEqual(rows.map((row) => row.rank), [1, 2, 3]);
+  assert.ok(rows.every((row) => row.score === 60));
+  assert.equal(Trap.deriveRanking(roster, { weight: 0 }).leader.name, 'אלף');
+});
+
+test('rankRoster breaks blended-score ties by name and rankingSwings orders by absolute swing', () => {
+  const roster = [
+    { id: 'hi', name: 'בית', statScore: 80 },
+    { id: 'lo', name: 'אלף', statScore: 0 }
+  ];
+  const rows = Trap.rankRoster(roster, { weight: 50, values: { hi: 0, lo: 80 } });
+  assert.equal(rows[0].id, 'lo');
+  assert.equal(rows[1].id, 'hi');
+  assert.ok(rows.every((row) => row.score === 40));
+  const swings = Trap.rankingSwings([
+    { id: 'a', deltaRank: 2 },
+    { id: 'b', deltaRank: -2 },
+    { id: 'c', deltaRank: 1 }
+  ]);
+  assert.deepEqual(swings.map((row) => row.id), ['a', 'b', 'c']);
+});
+
+test('formula, archived spec, auto-fit and falsification helpers handle missing input', () => {
+  assert.match(Trap.formatInventedFormula(null), /0\/100/);
+  assert.match(Trap.formatInventedFormula({ mode: 'atticUpside' }), /√/);
+  assert.match(Trap.formatInventedFormula({ mode: 'nope', weight: 20, name: 'בדיקה' }), /20\/100/);
+  assert.equal(Trap.archivedAtticSpec().weight, 80);
+  assert.equal(Trap.archivedAtticSpec({ weight: null }).weight, 80);
+  assert.equal(Trap.archivedAtticSpec({ weight: NaN }).weight, 0);
+  assert.equal(Trap.archivedAtticSpec({ weight: 150 }).weight, 100);
+  assert.equal(Trap.archivedAtticSpec({ mode: 'atticUpside' }).mode, 'atticUpside');
+  assert.equal(Trap.archivedAtticSpec({ mode: '' }).mode, 'linear');
+  const fitted = Trap.autoFitInvented(null, 'hold');
+  assert.equal(fitted.values.hold, 95);
+  assert.equal(fitted.weight, 70);
+  assert.ok(Object.keys(fitted.values).filter((id) => id !== 'hold').every((id) => fitted.values[id] === 18));
+  assert.ok(Object.values(Trap.autoFitInvented(Trap.SANDBOX_PLAYERS, 'missing').values).every((value) => value === 18));
+  assert.equal(Trap.autoFitInvented(Trap.SANDBOX_PLAYERS, 'hold', NaN).weight, 0);
+  const untouched = Trap.evaluateAtticWalkthrough();
+  assert.equal(untouched.holds, false);
+  assert.equal(untouched.rows[0].id, 'flashy');
+});
+
+test('builder context, falsification answers and homepage context handle missing input', () => {
+  const context = Trap.inferBuilderContext(null, null);
+  assert.equal(context.featureName, Trap.DEFAULT_INVENTED_NAME);
+  assert.equal(context.weight, 0);
+  assert.equal(context.differentiated, false);
+  assert.equal(context.tunedAfterSeeingRank, false);
+  assert.equal(context.sameSample, true);
+  assert.equal(context.valuesHandTyped, true);
+  assert.equal(Trap.inferBuilderContext({ weight: 0, values: { hold: 90 } }, {}).tunedAfterSeeingRank, false);
+  assert.equal(Trap.inferBuilderContext({ weight: 10, values: { hold: 90 } }, {}).tunedAfterSeeingRank, true);
+  const inferred = Trap.inferFalsificationAnswers(null);
+  assert.equal(inferred.outOfSample, 'no');
+  assert.equal(inferred.preregistered, 'unknown');
+  assert.equal(inferred.nextSeason, 'no');
+  assert.equal(inferred.independentMeasure, 'no');
+  assert.equal(Trap.evaluateFalsification(null, null, null).total, 6);
+  assert.equal(Trap.evaluateFalsification(null, null, null).failed, 6);
+  assert.equal(Trap.homepageMetricContext(null).tunedAfterSeeingRank, true);
+  assert.equal(Trap.homepageMetricContext({}).tunedAfterSeeingRank, true);
+  assert.equal(Trap.homepageMetricContext({ grit: '40', involvement: '30', clutch: '30' }).tunedAfterSeeingRank, false);
 });
