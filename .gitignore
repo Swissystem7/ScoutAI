@@ -11,3 +11,12 @@ build/
 graphify-out/
 *.key
 *.pem
+
+# Android (Trusted Web Activity): only android/twa-manifest.json is tracked
+android/*
+!android/twa-manifest.json
+*.keystore
+*.jks
+*.aab
+*.apk
+.bubblewrap/

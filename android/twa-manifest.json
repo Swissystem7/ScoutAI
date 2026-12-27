@@ -1,0 +1,42 @@
+{
+  "packageId": "com.swissystem.scoutai",
+  "host": "swissystem7.github.io",
+  "name": "ScoutAI",
+  "launcherName": "ScoutAI",
+  "display": "standalone",
+  "themeColor": "#10281D",
+  "themeColorDark": "#10281D",
+  "navigationColor": "#10281D",
+  "navigationColorDark": "#10281D",
+  "navigationDividerColor": "#10281D",
+  "navigationDividerColorDark": "#10281D",
+  "backgroundColor": "#F3F6F1",
+  "enableNotifications": false,
+  "startUrl": "/ScoutAI/?utm_source=pwa&utm_medium=app",
+  "iconUrl": "https://swissystem7.github.io/ScoutAI/icons/icon-512.png",
+  "maskableIconUrl": "https://swissystem7.github.io/ScoutAI/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "scoutai"
+  },
+  "appVersionCode": 1,
+  "appVersion": "1",
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://swissystem7.github.io/ScoutAI/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://swissystem7.github.io/ScoutAI/",
+  "minSdkVersion": 21,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}
