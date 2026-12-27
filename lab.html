@@ -385,7 +385,6 @@
   const compareSelect = document.getElementById('compareSelect');
   let store = null;
   let view = null;
-  let writingHash = false;
   let lessonIndex = 0;
   let glossaryFilter = 'all';
   const courseAnswers = {
@@ -470,11 +469,19 @@
     return '<span class="' + cls + '">' + sign + escapeHtml(value) + '</span>';
   }
 
+  // The address follows the metric in place. Assigning location.hash added a step to the browser's
+  // history for every move of a slider, so Back walked through old weights and did not leave the lab.
+  // Written once the slider rests: browsers limit how often a page may change its address.
+  let metricHash = '';
+  let hashTimer = 0;
+  function writeHash() {
+    clearTimeout(hashTimer);
+    if (location.hash !== metricHash) history.replaceState(null, '', metricHash);
+  }
   function persistHash(spec) {
-    writingHash = true;
-    const next = ScoutAIDemo.serializeMetricHash(spec);
-    if (location.hash.replace(/^#/, '') !== next) location.hash = next;
-    writingHash = false;
+    metricHash = '#' + ScoutAIDemo.serializeMetricHash(spec);
+    clearTimeout(hashTimer);
+    hashTimer = setTimeout(writeHash, 150);
   }
 
   function renderTable(current) {
@@ -1684,11 +1691,16 @@
     }
   });
   window.addEventListener('hashchange', function () {
-    if (writingHash) return;
+    // A link to a section of this page carries no metric: keep the one on the screen, and its address.
+    if (location.hash.indexOf('=') === -1) {
+      writeHash();
+      return;
+    }
     writeSpecToControls(ScoutAIDemo.parseMetricHash(location.hash));
     recompute();
   });
   document.getElementById('copyHash').addEventListener('click', function () {
+    writeHash();
     const text = location.href;
     const done = function () { hashStatus.textContent = 'הקישור למדד הועתק (hash מקומי, בלי שרת).'; };
     if (navigator.clipboard && navigator.clipboard.writeText) {
