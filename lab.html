@@ -1690,6 +1690,14 @@
       }
     }
   });
+  // From the pitch, the link back is a step back, so the weights chosen there are still set.
+  document.querySelector('.home-bar .back').addEventListener('click', (event) => {
+    const home = new URL('./', location.href).href;
+    const from = document.referrer.split('#')[0];
+    if (history.length < 2 || (from !== home && from !== home + 'index.html')) return;
+    event.preventDefault();
+    history.back();
+  });
   window.addEventListener('hashchange', function () {
     // A link to a section of this page carries no metric: keep the one on the screen, and its address.
     if (location.hash.indexOf('=') === -1) {
