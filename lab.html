@@ -214,11 +214,11 @@
     <p id="exercisePrompt"></p>
     <p class="muted">בדיקה עצמית מול אותה שכבת מונדיאל 2018 — לא מבחן סקאוטינג ואין תשובה מדעית אחת.</p>
     <div class="actions">
-      <button id="applyHint" class="secondary" type="button">הציעו נקודת התחלה (70/20/10 + נרמול עמדה)</button>
-      <button id="resetExercise" class="secondary" type="button" disabled title="משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)">איפוס תרגיל לברירת מחדל (40/30/30)</button>
+      <button id="applyHint" class="secondary" type="button" aria-controls="exerciseSummary exerciseChecks" aria-label="הציעו נקודת התחלה (70/20/10 + נרמול עמדה)" title="הציעו נקודת התחלה (70/20/10 + נרמול עמדה)">הציעו נקודת התחלה (70/20/10 + נרמול עמדה)</button>
+      <button id="resetExercise" class="secondary" type="button" disabled aria-controls="exerciseSummary exerciseChecks" aria-label="משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)" title="משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)">איפוס תרגיל לברירת מחדל (40/30/30)</button>
     </div>
-    <p id="exerciseSummary" class="status" role="status" aria-live="polite"></p>
-    <ul id="exerciseChecks" class="checks"></ul>
+    <p id="exerciseSummary" class="status" role="status" aria-live="polite" tabindex="-1"></p>
+    <ul id="exerciseChecks" class="checks" aria-label="בדיקות התרגיל"></ul>
   </section>
 
   <section class="card" id="ranking">
@@ -607,6 +607,18 @@
     lessonRoot.innerHTML = '<article class="lesson-step"><h3>' + escapeHtml(step.title) + '</h3><p>' + escapeHtml(step.body) + '</p>' + extra + '</article>';
   }
 
+  function setExerciseButton(btn, disabled, text, otherBtn) {
+    if (!btn) return;
+    const hadFocus = document.activeElement === btn;
+    btn.disabled = disabled;
+    btn.setAttribute('title', text);
+    btn.setAttribute('aria-label', text);
+    if (hadFocus && disabled) {
+      if (otherBtn && !otherBtn.disabled) otherBtn.focus();
+      else document.getElementById('exerciseSummary').focus();
+    }
+  }
+
   function renderExercise(current) {
     const exercise = current.exercise;
     const applyHint = document.getElementById('applyHint');
@@ -615,27 +627,21 @@
       document.getElementById('exercisePrompt').textContent = 'טוען תרגיל מודרך לבחינת בלמים…';
       document.getElementById('exerciseSummary').textContent = 'אין נתוני תרגיל זמינים עבור השכבה הנוכחית.';
       document.getElementById('exerciseChecks').innerHTML = '';
-      if (applyHint) applyHint.disabled = true;
-      if (resetExercise) resetExercise.disabled = true;
+      setExerciseButton(applyHint, true, 'אין נתוני תרגיל זמינים עבור השכבה הנוכחית', resetExercise);
+      setExerciseButton(resetExercise, true, 'אין נתוני תרגיל זמינים עבור השכבה הנוכחית', applyHint);
       return;
     }
     const spec = current.spec;
     const hintApplied = spec && Number(spec.grit) === 70 && Number(spec.involvement) === 20 &&
       Number(spec.clutch) === 10 && Boolean(spec.normalizePosition);
-    if (applyHint) {
-      applyHint.disabled = hintApplied;
-      applyHint.setAttribute('title', hintApplied
-        ? 'נקודת ההתחלה של התרגיל (70/20/10 + נרמול עמדה) כבר מיושמת'
-        : 'הציעו נקודת התחלה (70/20/10 + נרמול עמדה)');
-    }
-    if (resetExercise) {
-      const isDefault = spec && Number(spec.grit) === 40 && Number(spec.involvement) === 30 &&
-        Number(spec.clutch) === 30 && !spec.normalizePosition;
-      resetExercise.disabled = isDefault;
-      resetExercise.setAttribute('title', isDefault
-        ? 'משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)'
-        : 'אפסו את משקלות המדד לברירת המחדל של המעבדה (40/30/30)');
-    }
+    setExerciseButton(applyHint, hintApplied, hintApplied
+      ? 'נקודת ההתחלה של התרגיל (70/20/10 + נרמול עמדה) כבר מיושמת'
+      : 'הציעו נקודת התחלה (70/20/10 + נרמול עמדה)', resetExercise);
+    const isDefault = spec && Number(spec.grit) === 40 && Number(spec.involvement) === 30 &&
+      Number(spec.clutch) === 30 && !spec.normalizePosition;
+    setExerciseButton(resetExercise, isDefault, isDefault
+      ? 'משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)'
+      : 'אפסו את משקלות המדד לברירת המחדל של המעבדה (40/30/30)', applyHint);
     document.getElementById('exercisePrompt').textContent = exercise.prompt;
     document.getElementById('exerciseSummary').textContent = (exercise.passed ? 'עברתם. ' : 'עדיין לא. ') + exercise.summary;
     document.getElementById('exerciseChecks').innerHTML = exercise.checks.map(function (item) {
