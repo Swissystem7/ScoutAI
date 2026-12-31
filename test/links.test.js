@@ -6,7 +6,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const root = path.join(__dirname, '..');
-const PAGES = ['index.html', 'offer.html', 'licence.html', path.join('trap', 'index.html'), path.join('basketball', 'index.html')];
+const PAGES = ['index.html', 'lab.html', 'offer.html', 'licence.html', path.join('trap', 'index.html'), path.join('basketball', 'index.html')];
 
 function read(page) {
   return fs.readFileSync(path.join(root, page), 'utf8');
@@ -32,6 +32,9 @@ function ids(html) {
 function isExternal(ref) {
   return /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref);
 }
+
+// Served by the Vercel platform (Web Analytics), not a file in the repo. Only this one exact path is exempt.
+const PLATFORM_PATHS = new Set(['/_vercel/insights/script.js']);
 
 function resolveLocalTarget(page, ref) {
   const file = decodeURIComponent(ref.split(/[?#]/)[0]);
@@ -60,7 +63,7 @@ test('every relative href/src on every page points to a file in the repo', () =>
   const broken = [];
   for (const page of PAGES) {
     for (const ref of refs(read(page))) {
-      if (!ref || ref.startsWith('#') || isExternal(ref) || ref.includes('${')) continue;
+      if (!ref || ref.startsWith('#') || isExternal(ref) || ref.includes('${') || PLATFORM_PATHS.has(ref)) continue;
       const resolved = resolveLocalTarget(page, ref);
       if (!fs.existsSync(resolved)) broken.push(`${page} -> ${ref}`);
     }

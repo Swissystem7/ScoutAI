@@ -9,6 +9,7 @@ const root = path.join(__dirname, '..');
 const base = 'https://scoutai.test/';
 const PAGES = {
   'index.html': base,
+  'lab.html': base + 'lab.html',
   'offer.html': base + 'offer.html',
   'licence.html': base + 'licence.html',
   'trap/index.html': base + 'trap/',
