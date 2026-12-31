@@ -2,3 +2,8 @@
 # It also appears unquoted (comments, labels like "(OT)", object keys), so allow the word itself.
 [default.extend-words]
 OT = "OT"
+
+# PNG icons are binary; a random byte run is not a word.
+[type.png]
+extend-glob = ["*.png"]
+check-file = false
