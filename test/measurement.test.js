@@ -25,21 +25,29 @@ function head(page) {
   return html.slice(0, html.indexOf('</head>'));
 }
 
-test('every page loads Vercel Web Analytics through the shared loader, which drops the query string and the hash', () => {
-  const SHARED = {
-    'index.html': 'vercel-analytics.js',
-    'offer.html': 'vercel-analytics.js',
-    'licence.html': 'vercel-analytics.js',
-    'trap/index.html': '../vercel-analytics.js',
-    'basketball/index.html': '../vercel-analytics.js'
-  };
-  for (const [page, src] of Object.entries(SHARED)) {
-    assert.ok(head(page).includes(`<script defer src="${src}"></script>`), page);
+test('every measured page carries the analytics stub and script tag inline, with the utm-only beforeSend', () => {
+  // The pages measurement covers. Each must carry the stub and the tag
+  // in its own head — the pattern the QR page and the privacy page
+  // already use — so removing either line from a page fails here.
+  const MEASURED = [
+    'index.html',
+    'offer.html',
+    'licence.html',
+    'trap/index.html',
+    'basketball/index.html',
+    'lab.html',
+    'privacy.html',
+    'go/scoutai-qr/index.html'
+  ];
+  for (const page of MEASURED) {
+    const h = head(page);
+    assert.ok(h.includes('window.va=window.va||function()'), page + ': va stub');
+    assert.ok(h.includes('<script defer src="/_vercel/insights/script.js"></script>'), page + ': insights tag');
+    assert.ok(h.includes("window.va('beforeSend'"), page + ': beforeSend');
+    assert.ok(h.includes("if(k.indexOf('utm_')!==0)u.searchParams.delete(k)"), page + ': keeps only utm_*');
+    assert.ok(h.includes("u.hash=''"), page + ': strips the hash');
+    assert.ok(!h.includes('vercel-analytics.js'), page + ': shared loader retired');
   }
-  const loader = read('vercel-analytics.js');
-  assert.ok(loader.includes("script.src = '/_vercel/insights/script.js'"));
-  assert.ok(loader.includes("u.search = ''"));
-  assert.ok(loader.includes("u.hash = ''"));
 });
 
 test('the QR scan page loads Vercel Web Analytics itself and keeps only utm_* parameters', () => {
