@@ -1,9 +1,9 @@
 'use strict';
-// Play readiness for ScoutAI: the proposed TWA manifest must describe
+// Play readiness for ScoutAI: the TWA manifest must describe
 // the app this repo actually serves, and the repo must stay free of
 // the things only the owner holds — a keystore, a built bundle.
-// The package id in the manifest is a PROPOSAL awaiting the owner's
-// approval; the release doc must keep saying so.
+// The package id in the manifest was approved by the owner on
+// 2026-12-31; the release doc must keep recording that approval.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -14,7 +14,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const twa = JSON.parse(read('android/twa-manifest.json'));
 const web = JSON.parse(read('manifest.webmanifest'));
 
-test('the proposed manifest describes the site this repo serves', () => {
+test('the manifest describes the site this repo serves', () => {
   assert.equal(twa.packageId, 'com.swissystem.scoutai');
   assert.equal(twa.host, 'swissystem7.github.io');
   assert.equal(twa.startUrl, '/ScoutAI/index.html');
@@ -45,11 +45,12 @@ test('no fingerprint is invented, and no keystore or bundle is in the repo', () 
   assert.ok(!fs.existsSync(path.join(root, 'android', 'android.keystore')), 'the signing key path in the manifest is a path, not a file in the repo');
 });
 
-test('the release doc keeps the package id a proposal, not an approval', () => {
+test('the release doc records the package id as approved by the owner', () => {
   const doc = read('docs/play-release.md');
   assert.match(doc, /com\.swissystem\.scoutai/);
-  assert.match(doc, /מוצע/, 'the doc marks the name as proposed');
-  assert.match(doc, /אינו מאושר|לא אושר|ממתין לאישור/, 'and says plainly it is not approved');
+  assert.match(doc, /אושר על ידי אבירן/, 'the doc records the owner approval');
+  assert.doesNotMatch(doc, /מוצע/, 'the name is no longer marked as proposed');
   const readme = read('android/README.md');
-  assert.match(readme, /הצעה/, 'the android folder itself carries the proposal marking');
+  assert.match(readme, /אושר על ידי אבירן/, 'the android folder records the approval');
+  assert.doesNotMatch(readme, /הצעה/, 'and no longer marks it as a proposal');
 });
