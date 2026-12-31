@@ -489,6 +489,19 @@
     });
   }
 
+  function aggregateRoundWindow(lines, focalRound, options) {
+    const focal = Number(focalRound);
+    if (!Array.isArray(lines) || !Number.isFinite(focal)) return [];
+    const opts = options || {};
+    const before = opts.before == null ? 1 : Math.max(0, Math.floor(Number(opts.before)));
+    const after = opts.after == null ? 0 : Math.max(0, Math.floor(Number(opts.after)));
+    const firstRound = focal - before;
+    const lastRound = focal + after;
+    return aggregateGameLines(lines.filter(function (line) {
+      return has(line, 'round') && line.round >= firstRound && line.round <= lastRound;
+    }));
+  }
+
   function seasonRowsFrom(players, col, warnings) {
     // Traded players: keep the combined TOT / 2TM row, drop the per-team rows.
     const combined = {};
@@ -922,7 +935,8 @@
     const notes = ['זו אותה עונה, לא עונה חדשה.'];
     if (meta && (meta.leaky || meta.extra)) notes.push(meta.note);
     if (test.n < 20) notes.push('במבחן ' + test.n + ' שחקנים — מדגם קטן, אסור להכריז על תוקף.');
-    if (train.rho != null && test.rho != null && train.rho - test.rho >= 0.2) notes.push('ρ באימון גבוה בהרבה מבמבחן — חשד להתאמת-יתר.');
+    const drop = Demo.rhoGap(train.rho, test.rho);
+    if (drop != null && drop >= Demo.OVERFIT_DROP) notes.push('ρ באימון גבוה בהרבה מבמבחן — חשד להתאמת-יתר.');
     if (test.rho == null) notes.push('אין מספיק שחקנים לחישוב Spearman במבחן.');
     else if (test.rho < 0.2) notes.push('ρ במבחן חלש — המדד לא חוזה את היעד הזה בקבוצות המוחזקות.');
     else notes.push('ρ במבחן ' + test.rho + ' הוא קשר בתוך אותה עונה, לא הוכחת סקאוטינג.');
@@ -935,6 +949,7 @@
       withoutOutcome: parts.withoutOutcome,
       train: train,
       test: test,
+      rhoDrop: drop,
       verdict: notes.join(' ')
     };
   }
@@ -1393,6 +1408,9 @@
     return result;
   }
 
+  // Two predictors whose ρ differ by at most this much are "about the same".
+  const SAME_RHO_MARGIN = 0.05;
+
   function seasonVerdict(result) {
     const notes = [];
     const range = result.firstRound === result.splitRound ? 'ממחזור ' + result.splitRound : 'ממחזורים ' + result.firstRound + '–' + result.splitRound;
@@ -1409,10 +1427,13 @@
         .sort(function (a, b) { return b.rho - a.rho; });
       const best = others[0];
       if (best) {
-        if (best.rho > m.rho + 0.05) {
+        // Gaps in whole hundredths: 0.12 + 0.05 is 0.16999999999999998 in
+        // floating point, which called a tie of exactly 0.05 a win.
+        const lead = Demo.rhoGap(best.rho, m.rho);
+        if (lead > SAME_RHO_MARGIN) {
           notes.push('«' + best.label + '» חוזה טוב יותר (ρ=' + best.rho + ') — על היעד הזה המדד לא מוסיף על מספר פשוט מתחילת העונה.' +
             (best.sameAsTarget ? ' זה אותו מספר שחוזר על עצמו, רף קשה; כדאי לבדוק גם יעד אחר.' : ''));
-        } else if (m.rho > best.rho + 0.05) {
+        } else if (-lead > SAME_RHO_MARGIN) {
           notes.push('זה טוב יותר מכל מספר בודד מתחילת העונה (הקרוב ביותר: «' + best.label + '», ρ=' + best.rho + ').');
         } else {
           notes.push('בערך כמו «' + best.label + '» (ρ=' + best.rho + ').');
@@ -1460,11 +1481,13 @@
     featureValue: featureValue,
     createBasketballStore: createBasketballStore,
     validateMetric: validateMetric,
+    seasonVerdict: seasonVerdict,
     partialRho: partialRho,
     featureTest: featureTest,
     spellingProbe: spellingProbe,
     panimTest: panimTest,
     aggregateGameLines: aggregateGameLines,
+    aggregateRoundWindow: aggregateRoundWindow,
     defaultSplitRound: defaultSplitRound,
     seasonSplitTest: seasonSplitTest
   };
