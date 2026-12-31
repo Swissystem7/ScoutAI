@@ -1,0 +1,1861 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ScoutAI — המעבדה: מדד כדורגל שקוף</title>
+  <meta name="description" content="המעבדה המלאה של ScoutAI: דירוג, מכ״ם, חוקר ספירות, אימות, שבריריות וייצוא של מדד כדורגל על StatsBomb Open Data. לא סקאוטינג, לא AI, לא למכירה.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:site_name" content="ScoutAI">
+  <meta property="og:title" content="ScoutAI — מעבדת מדד שקופה">
+  <meta property="og:description" content="כלי לימוד בדפדפן לבניית מדד כדורגל שקוף — לא AI ולא סקאוטינג">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ScoutAI — מעבדת מדד שקופה">
+  <meta name="twitter:description" content="כלי לימוד בדפדפן לבניית מדד כדורגל שקוף — לא AI ולא סקאוטינג">
+  <meta name="theme-color" content="#10281d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <style>
+    :root{font-family:Heebo,Arial,sans-serif;color:#10231a;background:#f3f6f1}*{box-sizing:border-box}
+    body{margin:0}.skip{position:absolute;inset-inline-start:-999px;top:8px;background:#fff;color:#10281d;padding:8px 12px;border-radius:8px;z-index:5}
+    .skip:focus{inset-inline-start:8px}.shell{max-width:980px;margin:auto;padding:24px}.banner{position:sticky;top:0;z-index:2;background:#10281d;color:#fff;padding:16px;border-radius:14px;line-height:1.6}
+    .banner code,.badge{background:#dff4e7;color:#0f3d26;border-radius:999px;padding:4px 8px;font-weight:700}.banner code{display:inline-block;margin:2px}
+    .card{background:#fff;border:1px solid #dbe4dc;border-radius:18px;padding:22px;margin-top:18px}h1,h2{margin-top:0}p{line-height:1.65}
+    label{display:block;margin:14px 0 6px;font-weight:700}input,button,select{font:inherit;padding:11px;border-radius:10px;border:1px solid #8a9a8e}
+    input[type=file],input[type=search],select{width:100%}button{background:#145c3d;color:#fff;font-weight:700;cursor:pointer;margin-top:14px}button:disabled{opacity:0.6;cursor:not-allowed}
+    .search-row{margin:14px 0 6px}.search-row label{margin:0 0 6px}.search-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.search-controls input{flex:1;min-width:220px}.search-controls button{margin-top:0}
+    .notice{border-inline-start:4px solid #8a5a00;background:#fff6dd;padding:12px;color:#3d2e00}.actions button{margin-inline-end:8px}.status{min-height:1.5em;font-weight:700}
+    .formula{font-size:.95rem;color:#0f3d26;margin:12px 0;font-weight:700}
+    #formulaLine{text-align:right}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.95rem}caption{text-align:start;font-weight:700;padding:8px 0;color:#17211b}th,td{text-align:start;padding:10px 8px;border-bottom:1px solid #c5d0c6;vertical-align:top}
+    th{font-size:.85rem;color:#2d3a32}tr:hover td,tr:hover th{background:#eef4ee}.muted{color:#3d4a42;font-size:.85rem}
+    .sliders{display:grid;gap:12px;margin:16px 0}.slider-row{display:grid;grid-template-columns:220px 1fr 52px;gap:10px;align-items:center}
+    .slider-row label{margin:0}.slider-row input[type=range]{width:100%;padding:0;border:0;accent-color:#145c3d}
+    .toggle{display:flex;gap:10px;align-items:center;font-weight:700;margin:10px 0}
+    .toggle input{width:auto}.up{color:#0f3d26;font-weight:700}.down{color:#8a1f1f;font-weight:700}
+    .lesson{display:grid;gap:12px}.lesson-step{background:#f3f6f1;border-radius:12px;padding:14px}
+    .lesson-step h3{margin:0 0 6px;font-size:1rem}.lesson-nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+    .lesson-step ol{padding-inline-start:20px;margin:10px 0}
+    .lesson-step ol button{margin-top:0;padding:4px 10px;font-size:.9rem}
+    .lesson-nav button{margin-top:0;padding:8px 12px}.lesson-nav button[aria-current="step"]{outline:3px solid #10281d}
+    .bars{display:grid;gap:8px;margin-top:10px}.bar-row{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center}
+    .bar-track{background:#d5ddd4;border-radius:999px;height:12px;overflow:hidden}
+    .bar-fill{background:#145c3d;height:100%;border-radius:999px}
+    tr.selected td,tr.selected th{outline:3px solid #145c3d;background:#e6f3ea}button.secondary{background:#fff;color:#145c3d;border:2px solid #145c3d}
+    :focus-visible{outline:3px solid #0b3d28;outline-offset:3px}
+    input[type=range]:focus-visible{outline:3px solid #0b3d28;outline-offset:4px}
+    .lab-note{font-size:.9rem;color:#3d4a42}footer{color:#3d4a42;font-size:.9rem;margin:22px 0}
+    .checks{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+    .checks li{border-radius:12px;padding:10px 12px;border:1px solid #c5d0c6}
+    .checks li.pass{background:#e6f3ea;border-color:#145c3d}
+    .checks li.fail{background:#f8ecec;border-color:#8a1f1f}
+    .check-flag{font-weight:700;margin-inline-end:8px}
+    tr.compared td,tr.compared th{outline:2px dashed #8a5a00;background:#fff8e8}
+    .radar-layout{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+    .radar-wrap{direction:ltr;text-align:center}
+    .radar-wrap svg{width:100%;max-width:320px;height:auto}
+    .legend{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;font-weight:700}
+    .swatch{display:inline-block;width:14px;height:14px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}
+    .export-box{white-space:pre-wrap;background:#f3f6f1;border-radius:12px;padding:12px;max-height:240px;overflow:auto;font-size:.9rem}
+    .glossary{display:grid;gap:10px}dt{font-weight:700}dd{margin:4px 0 0}
+    .unused{opacity:.92}
+    .toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+    .toc a{color:#dff4e7;font-weight:700;text-decoration:underline}
+    .course-nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+    .course-nav button{margin-top:0;padding:8px 10px}
+    .course-nav button.done{background:#0f3d26}
+    .course-nav button[aria-current="step"]{outline:3px solid #10281d}
+    .quiz{display:grid;gap:8px;margin:12px 0}
+    .quiz label{margin:0;font-weight:500;display:flex;gap:8px;align-items:center}
+    .quiz input,.quiz select{width:auto}
+    .receipt{display:grid;gap:8px;margin:12px 0}
+    .receipt li{list-style:none}
+    tr.hl td,tr.hl th{background:#fff8e8;outline:2px solid #8a5a00}
+    .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .filter-group{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    .filter-group button{margin-top:0;padding:8px 12px}
+    .filter-group button[aria-pressed="true"]{background:#145c3d;color:#fff;border-color:#145c3d}
+    button,select,input[type=file],input[type=search],.toc a,.course-nav button,.lesson-nav button,.filter-group button{min-height:44px}
+    input[type=range]{min-height:32px}
+    .toc a{display:inline-flex;align-items:center;padding:8px 10px}
+    @media(max-width:650px){
+      .slider-row,.bar-row,.radar-layout,.stats-grid{grid-template-columns:1fr}
+      .banner{position:static;padding:12px;font-size:.9rem}
+      .shell{padding:12px}
+      table{font-size:.85rem}
+      th,td{padding:8px 6px}
+      .card{padding:16px}
+      /* Phone: wide tables become one card per row, so nothing is cut off or needs a sideways scroll. */
+      .stack,.stack tbody,.stack caption{display:block;width:100%}
+      .stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      .stack tr{display:grid;gap:4px 10px;padding:12px 8px;border-bottom:1px solid #c5d0c6}
+      .stack th,.stack td{padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+      .stack tr:hover th,.stack tr:hover td{background:none}
+      .stack tr.selected th,.stack tr.selected td,.stack tr.compared th,.stack tr.compared td,.stack tr.hl th,.stack tr.hl td{outline:0;background:none}
+      .stack tr.selected{outline:3px solid #145c3d;outline-offset:-3px;background:#e6f3ea}
+      .stack tr.compared{outline:2px dashed #8a5a00;outline-offset:-2px;background:#fff8e8}
+      .stack tr.hl{outline:2px solid #8a5a00;outline-offset:-2px;background:#fff8e8}
+      .stack [data-label]::before{content:attr(data-label) " ";color:#3d4a42;font-size:.8rem}
+      .rank-stack tr{grid-template-columns:repeat(12,1fr)}
+      .rank-stack th{grid-area:1/1/2/3;font-size:1.05rem}.rank-stack .c-name{grid-area:1/3/2/10;font-weight:700}
+      .rank-stack .c-name .muted{font-weight:400}.rank-stack .c-score{grid-area:1/10/2/13;text-align:end;font-size:1.05rem}
+      .rank-stack .c-score .badge{display:none}
+      .rank-stack .c-team{grid-area:2/3/3/9}.rank-stack .c-min{grid-area:2/9/3/13;text-align:end}
+      .rank-stack .c-part{grid-row:3;grid-column:span 3}.rank-stack .c-part:nth-child(7){grid-column:span 5;text-align:center}.rank-stack .c-part:nth-child(8){grid-column:span 4;text-align:end}
+      .explorer-stack tr{grid-template-columns:1fr 1fr}.explorer-stack th{grid-column:1/-1}
+    }
+    @media(max-height:760px){.banner{position:static}}
+    /* Same look as the home screen: chalk on grass, big headings, no change to layout or behaviour. */
+    h1,h2{font-family:Karantina,Rubik,"Arial Narrow",sans-serif;font-weight:700;line-height:.95}h1{font-size:clamp(46px,12vw,68px)}h2{font-size:clamp(36px,9vw,46px)}
+    .card{border-radius:16px;border-color:#cfdccf;}.banner{background:#0c2a1b;border-radius:16px}button{border-radius:12px}
+    .card a{color:#145c3d}.home-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:980px;margin:auto;padding:12px 24px 0}
+    .home-bar a{display:inline-flex;align-items:center;min-height:44px;color:#10231a;font-weight:700;text-decoration:none}
+    .home-bar .logo{font:700 30px/1 Karantina,Rubik,"Arial Narrow",sans-serif}.home-bar .back{background:#0c2a1b;color:#fff;border-radius:12px;padding:8px 16px}
+    @media(max-width:650px){.home-bar{padding:10px 12px 0}}
+  </style>
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.va('beforeSend',function(e){try{var u=new URL(e.url);Array.from(u.searchParams.keys()).forEach(function(k){if(k.indexOf('utm_')!==0)u.searchParams.delete(k)});u.hash='';e.url=u.toString()}catch(_){}return e});</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<a class="skip" href="#course">דלגו לשיעור המלא</a>
+<a class="skip" href="#lab">דלגו למעבדת המדד</a>
+<a class="skip" href="#exercise">דלגו לתרגיל המודרך</a>
+<a class="skip" href="#ranking">דלגו לדירוג החי</a>
+<a class="skip" href="#lesson">דלגו לשיעור השקוף</a>
+<a class="skip" href="#fragility">דלגו למעבדת השבריריות</a>
+<a class="skip" href="#explorer">דלגו לחוקר הספירות</a>
+<a class="skip" href="#byod">דלגו לנתונים שלכם</a>
+<header class="home-bar"><a class="logo" href="index.html" dir="ltr" aria-label="ScoutAI, לדף הבית">ScoutAI</a><a class="back" href="index.html">→ חזרה למגרש</a></header>
+<main class="shell">
+  <aside class="banner" aria-label="סיווג מקור הנתונים">
+    <code>STATSBOMB_OPEN_DATA</code> כל מספר בדמו מגיע מ־<code>data/wc2018_event_aggregates.json</code>.
+    <code>NO_HELD_OUT_SEASON</code> אין עונה שנייה בריפו — האימות הוא פיצול בתים באותו מונדיאל.
+    <code>NO_AI</code> אין מודל, אין וידאו, אין חשבון.
+    <nav class="toc" aria-label="מעבר לחלקי המעבדה">
+      <a href="#course">שיעור מלא</a>
+      <a href="#lab">בנה מדד</a>
+      <a href="#exercise">תרגיל מודרך</a>
+      <a href="#ranking">דירוג חי</a>
+      <a href="#lesson">שיעור שקוף</a>
+      <a href="#radar">מכ״ם</a>
+      <a href="#explorer">חוקר ספירות</a>
+      <a href="#validate">אימות</a>
+      <a href="#fragility">שבריריות</a>
+      <a href="#export">ייצוא המדד</a>
+      <a href="#glossary">מילון</a>
+      <a href="#byod">נתונים שלכם</a>
+      <a href="trap/">מלכודת הפיצ'רים המשכנעים</a>
+      <a href="basketball/">מעבדת כדורסל</a>
+      <a href="licence.html">רישיון</a>
+      <a href="offer.html">סדנה</a>
+    </nav>
+  </aside>
+
+  <section class="card" id="hero">
+    <p>ענף: <strong>כדורגל</strong> (הדף הזה) · <a href="basketball/">כדורסל — מעבדה על קובץ שלכם</a></p>
+    <h1>ScoutAI — למדו לבנות מדד כדורגל שקוף</h1>
+    <p>כלי לימוד בדפדפן על נתוני <span dir="ltr">StatsBomb Open Data</span> ממונדיאל 2018. <strong>לא</strong> סקאוטינג, <strong>לא</strong> AI, <strong>לא</strong> למכירה. הנוסחה גלויה כדי שאפשר להתווכח עליה:</p>
+    <p class="formula">Impact = 0.4×Grit + 0.3×Involvement + 0.3×Clutch</p>
+    <p>התחילו בשיעור בן שמונה צעדים. כל ספירה, /90, תקרה וציון ניתנים למעקב עד השדה בקובץ המקומי. Open Data — לימוד/מחקר בלבד. <a href="licence.html">מה מותר ומה אסור</a> · <a href="offer.html">הצעת סדנה (אין הרשמה בדף)</a> · <a href="trap/">מלכודת הפיצ'רים המשכנעים</a> (כולל המקרה מ־<code>attic/proof-demo.js</code>, בלי ניתוח פנים).</p>
+  </section>
+
+  <section class="card" id="course">
+    <h2>שיעור מלא: מאירוע למדד מאומת</h2>
+    <p>שמונה צעדים על אותה שכבת מונדיאל 2018. כל צעד כולל תרגיל ובדיקה עצמית. אפשר לדפדף חופשי — הסיום דורש לא להפריז בטענה, לא ρ גבוה.</p>
+    <div id="courseNav" class="course-nav" role="toolbar" aria-label="צעדי השיעור המלא"></div>
+    <p id="courseProgress" class="status" role="status" aria-live="polite" aria-atomic="true">טוען את התקדמות השיעור…</p>
+    <div class="actions">
+      <button id="resetQuiz" class="secondary" type="button" disabled title="אין תשובות למחיקה — ענו קודם על שאלה בשיעור">נקו את תשובות השיעור</button>
+    </div>
+    <p id="courseQuizStatus" class="status" role="status" aria-live="polite" aria-atomic="true">התשובות נשמרות בדפדפן בלבד ואינן נשלחות לשום מקום.</p>
+    <div id="courseRoot" class="lesson"><p class="notice">טוען את צעדי השיעור המלא מנתוני מונדיאל 2018… השיעור נטען מ־<code>data/wc2018_event_aggregates.json</code> בדפדפן. אם הטקסט הזה נשאר, הסקריפט לא רץ — פתחו את הדף משרת מקומי.</p></div>
+  </section>
+
+  <section class="card" id="lab">
+    <h2>בנה מדד בעצמך</h2>
+    <p>שנו משקלות ביד. הדירוג מחושב מחדש מיד מ־<code>data/wc2018_event_aggregates.json</code> (מונדיאל 2018, מספרים גולמיים מקומיים). <span class="badge">STATSBOMB_OPEN_DATA</span> המשקלות שרירותיות בכוונה — זה השיעור.</p>
+    <div class="sliders">
+      <div class="slider-row">
+        <label id="wGritLabel" for="wGrit">Grit — מאמץ</label>
+        <input id="wGrit" type="range" min="0" max="100" value="40" aria-labelledby="wGritLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-valuetext="Grit, 40 אחוז">
+        <strong id="wGritVal" aria-hidden="true">40</strong>
+      </div>
+      <div class="slider-row">
+        <label id="wInvLabel" for="wInv">Involvement — מעורבות</label>
+        <input id="wInv" type="range" min="0" max="100" value="30" aria-labelledby="wInvLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30" aria-valuetext="Involvement, 30 אחוז">
+        <strong id="wInvVal" aria-hidden="true">30</strong>
+      </div>
+      <div class="slider-row">
+        <label id="wClutchLabel" for="wClutch">Clutch — הכרעה</label>
+        <input id="wClutch" type="range" min="0" max="100" value="30" aria-labelledby="wClutchLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30" aria-valuetext="Clutch, 30 אחוז">
+        <strong id="wClutchVal" aria-hidden="true">30</strong>
+      </div>
+      <div class="slider-row">
+        <label id="minMinutesLabel" for="minMinutes">סף דקות מינימלי</label>
+        <input id="minMinutes" type="range" min="90" max="630" step="30" value="270" aria-labelledby="minMinutesLabel" aria-valuemin="90" aria-valuemax="630" aria-valuenow="270" aria-valuetext="סף דקות, 270">
+        <strong id="minMinutesVal" aria-hidden="true">270</strong>
+      </div>
+    </div>
+    <label class="toggle"><input id="normPos" type="checkbox"> נרמול לפי עמדה (אחוזון בתוך GK/DF/MF/FW)</label>
+    <p id="formulaLine" class="formula" dir="ltr"></p>
+    <p class="muted">Δ מול מדד הבסיס 40/30/30 בלי נרמול עמדה. שיתוף: המצב נשמר ב־hash של הכתובת — העתיקו מהדפדפן או בלחיצה.</p>
+    <div class="actions">
+      <button id="copyHash" class="secondary" type="button" title="העתיקו קישור ישיר עם הגדרות המדד הנוכחיות (hash מקומי)">העתיקו קישור למדד שלי</button>
+      <button id="resetMetric" class="secondary" type="button" disabled title="המדד כבר מוגדר כברירת המחדל (40/30/30)">איפוס למדד ברירת מחדל (40/30/30)</button>
+    </div>
+    <p id="hashStatus" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="exercise">
+    <h2>תרגיל מודרך</h2>
+    <p id="exercisePrompt"></p>
+    <p class="muted">בדיקה עצמית מול אותה שכבת מונדיאל 2018 — לא מבחן סקאוטינג ואין תשובה מדעית אחת.</p>
+    <div class="actions">
+      <button id="applyHint" class="secondary" type="button" aria-controls="exerciseSummary exerciseChecks" aria-label="הציעו נקודת התחלה (70/20/10 + נרמול עמדה)" title="הציעו נקודת התחלה (70/20/10 + נרמול עמדה)">הציעו נקודת התחלה (70/20/10 + נרמול עמדה)</button>
+      <button id="resetExercise" class="secondary" type="button" disabled aria-controls="exerciseSummary exerciseChecks" aria-label="משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)" title="משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)">איפוס תרגיל לברירת מחדל (40/30/30)</button>
+    </div>
+    <p id="exerciseSummary" class="status" role="status" aria-live="polite" tabindex="-1"></p>
+    <ul id="exerciseChecks" class="checks" aria-label="בדיקות התרגיל"></ul>
+  </section>
+
+  <section class="card" id="ranking">
+    <h2>דירוג חי לפי המדד שלכם</h2>
+    <p>ברירת המחדל: <span class="badge">STATSBOMB_OPEN_DATA</span> — קובץ סטטי בריפו, ללא רשת חיצונית, לא למסחר. אחרי טעינת קובץ שלכם התווית משתנה ל־<span class="badge">USER_LICENSED_DATA</span>. אין להסיק מסקנה רפואית, חוזית, מקצועית או הנוגעת לגיוס ספורטאים.</p>
+    <label for="posFilter">סינון לפי קבוצת עמדה</label>
+    <select id="posFilter" aria-controls="playerTable">
+      <option value="">כל העמדות (ללא סינון)</option>
+      <option value="GK">שוערים (GK)</option>
+      <option value="DF">שחקני הגנה (DF)</option>
+      <option value="MF">קשרים (MF)</option>
+      <option value="FW">שחקני התקפה וחלוצים (FW)</option>
+      <option value="OT">עמדות אחרות (OT)</option>
+      <option value="UT">עמדות טכניות/לא ידועות (UT)</option>
+    </select>
+    <div class="search-row">
+      <label for="playerSearch">חיפוש שחקן לפי שם או נבחרת</label>
+      <div class="search-controls">
+        <input id="playerSearch" type="search" placeholder="לדוגמה: Kanté, Kane, France, בלגיה..." aria-controls="playerTable" aria-describedby="tableStatus">
+        <button id="clearSearch" class="secondary" type="button" disabled>נקה סינון</button>
+      </div>
+    </div>
+    <p id="tableStatus" class="status" role="status" aria-live="polite">טוען את data/wc2018_event_aggregates.json…</p>
+    <div id="playerTable" class="table-wrap"></div>
+  </section>
+
+  <section class="card" id="lesson">
+    <h2>שיעור שקוף</h2>
+    <p>יחידת הלימוד היא <strong>שחקן אחד</strong>, כמו בעיטה אחת בשיעור xG: קודם הגורמים, אחר כך ההסתברות/הציון, ורק אז מה קורה אם משנים מודל.</p>
+    <p id="lessonStatus" class="lab-note" role="status" aria-live="polite">בחרו שחקן בטבלה כדי לראות את שלבי השיעור השקוף.</p>
+    <div id="lessonNav" class="lesson-nav" role="toolbar" aria-label="צעדי השיעור השקוף"></div>
+    <div id="lessonRoot" class="lesson">
+      <article class="lesson-step">
+        <h3>בחרו שחקן</h3>
+        <p>לחצו על שורה בטבלה כדי לראות איך הציון שלו מורכב ממספרים גולמיים.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="card" id="radar">
+    <h2>מכ״ם השוואה מרכיבים גולמיים</h2>
+    <p>אותם תשעת הגורמים שנכנסים לנוסחה, אחרי אותן תקרות ל-90 דקות. לא מודל חיצוני ולא רדאר Wyscout.</p>
+    <label for="compareSelect">השוו את השחקן הנבחר מול</label>
+    <select id="compareSelect" aria-controls="radarRoot radarTable" aria-describedby="radarStatus"></select>
+    <button id="clearCompare" class="secondary" type="button" disabled>בטלו השוואה</button>
+    <p id="radarStatus" class="lab-note" role="status" aria-live="polite">בחרו שחקן בטבלה כדי לבנות מכ״ם.</p>
+    <div class="legend">
+      <span><span class="swatch" style="background:#145c3d"></span>נבחר</span>
+      <span><span class="swatch" style="background:#8a5a00"></span>השוואה (קו מקווקו)</span>
+    </div>
+    <div class="radar-layout">
+      <div id="radarRoot" class="radar-wrap"></div>
+      <div id="radarTable" class="table-wrap"></div>
+    </div>
+  </section>
+
+  <section class="card" id="explorer">
+    <h2>חוקר ספירות האירועים</h2>
+    <p>הקובץ המקומי הוא <strong>ספירות מצטברות</strong> מ-64 משחקים, לא יומן אירוע-אחר-אירוע. כאן רואים את השדות האמיתיים מאחורי הציון של השחקן הנבחר, וגם את מה שנאסף ולא נכנס לנוסחה.</p>
+    <p id="explorerStatus" class="lab-note" role="status" aria-live="polite">בחרו שחקן בטבלה כדי לראות את הספירות מאחורי המספרים.</p>
+    <label class="toggle"><input id="filterUsedFields" type="checkbox" aria-controls="explorerTable"> הציגו רק שדות שנכנסים לציון המדד (Grit / Involvement / Clutch)</label>
+    <button id="downloadExplorerCsv" class="secondary" type="button" disabled title="בחרו שחקן בטבלה כדי לייצא את חוקר הספירות ב-CSV" aria-describedby="explorerCsvStatus">הורידו את הטבלה (CSV)</button>
+    <p id="explorerCsvStatus" class="status" role="status" aria-live="polite"></p>
+    <ol id="explorerReceipt" class="receipt"></ol>
+    <div id="explorerTable" class="table-wrap">
+      <p class="notice">בחרו שחקן בטבלה כדי לראות את יומן הספירות המלא.</p>
+    </div>
+  </section>
+
+  <section class="card" id="validate">
+    <h2>מעבדת אימות: האם המדד חוזה מדגם מוחזק?</h2>
+    <p class="notice">אין בריפו עונה שנייה של אותן ספירות. ברירת המחדל מפצלת 32 נבחרות לבתים A–D (אימון) מול E–H (מבחן) בתוך מונדיאל 2018. זה מדגם מוחזק, לא «העונה הבאה».</p>
+    <label for="outcomeSelect">יעד לחיזוי (שדה מהקובץ, לא הציון עצמו)</label>
+    <select id="outcomeSelect">
+      <option value="assists">בישולים — לא בנוסחה</option>
+      <option value="dribbles">כדרורים — לא בנוסחה</option>
+      <option value="duelsWon">דו-קרבות שנרכשו — לא בנוסחה</option>
+      <option value="goals">שערים — דליפה דרך Clutch/xG</option>
+      <option value="box">שערים+בישולים — דליפה</option>
+    </select>
+    <label for="splitSelect">איך מפצלים</label>
+    <select id="splitSelect">
+      <option value="groups">בתים A–D מול E–H (מומלץ)</option>
+      <option value="hash">לפי hash של שם (דטרמיניסטי)</option>
+    </select>
+    <div class="actions">
+      <button id="resetValidation" class="secondary" type="button" disabled title="הגדרות האימות כבר בברירת המחדל (בישולים, בתים A–D מול E–H)">איפוס אימות לברירת מחדל</button>
+    </div>
+    <p id="validateStatus" class="status" role="status" aria-live="polite">מחשב אימות מול מדגם מוחזק…</p>
+    <p id="validateVerdict" class="lab-note" role="status" aria-live="polite"></p>
+    <div id="validateStats" class="stats-grid"></div>
+    <div id="validateTables" class="table-wrap"></div>
+  </section>
+
+  <section class="card" id="fragility">
+    <h2>מעבדת שבריריות משקלות</h2>
+    <p>אותה שכבת נתונים, אותו שחקן נבחר. מוסיפים 10 נקודות למשקל אחד — מי קופץ, ומה קורה לשחקן שבחרתם.</p>
+    <div class="actions">
+      <button id="resetFragility" class="secondary" type="button" disabled title="משקלות המדד כבר בברירת המחדל (40/30/30)">איפוס משקלות לברירת מחדל (40/30/30)</button>
+    </div>
+    <p id="selectedSwing" class="lab-note" role="status" aria-live="polite"></p>
+    <div id="fragilityRoot" class="lesson"></div>
+  </section>
+
+  <section class="card" id="export">
+    <h2>ייצוא המדד ופסקת מתודולוגיה</h2>
+    <p>ההורדה נשארת במחשב שלכם. אין שליחה לשרת, אין PDF מעוצב, ואין ציטוט שמותר למכור — רק תיעוד לימודי עם קרדיט ל-StatsBomb Open Data.</p>
+    <button id="copyMethod" class="secondary" type="button" disabled title="הגדירו משקלות במעבדה כדי להעתיק פסקת מתודולוגיה">העתיקו פסקת מתודולוגיה</button>
+    <button id="copyJson" class="secondary" type="button" disabled>העתיקו JSON</button>
+    <button id="downloadJson" class="secondary" type="button" disabled title="הגדירו משקלות במעבדה כדי להוריד JSON">הורידו JSON מקומי</button>
+    <button id="downloadCsv" class="secondary" type="button" disabled>הורידו ספר ספירות (CSV)</button>
+    <p id="exportStatus" class="status" role="status" aria-live="polite"></p>
+    <h3>פסקה לציטוט</h3>
+    <p id="methodText" class="export-box">הגדירו משקלות במעבדה כדי ליצור פסקת מתודולוגיה.</p>
+    <h3>JSON</h3>
+    <pre id="exportJson" class="export-box" dir="ltr">הגדירו משקלות במעבדה כדי ליצור חבילת ייצוא ב-JSON.</pre>
+  </section>
+
+  <section class="card" id="glossary">
+    <h2>מילון סוגי אירועים של StatsBomb</h2>
+    <p>כל מונח מקושר לשדה ב־<code>data/wc2018_event_aggregates.json</code> ולערך של השחקן הנבחר. מה שכתוב «לא בנוסחה» קיים בקובץ ולא נכנס לציון — זה חלק מהשיעור.</p>
+    <div class="filter-group" role="group" aria-label="סינון מונחים במילון">
+      <button id="filterGlossAll" class="secondary" type="button" aria-pressed="true" aria-label="הציגו את כל המונחים במילון">כל המונחים (11)</button>
+      <button id="filterGlossUsed" class="secondary" type="button" aria-pressed="false" aria-label="הציגו רק מונחים הנכנסים לנוסחה">נכנס לנוסחה (9)</button>
+      <button id="filterGlossUnused" class="secondary" type="button" aria-pressed="false" aria-label="הציגו רק מונחים שאינם נכנסים לנוסחה">לא בנוסחה (2)</button>
+    </div>
+    <p id="glossaryStatus" class="status" role="status" aria-live="polite">מוצגים כל 11 מונחי המילון. לחצו על כפתור מונח כדי להדגיש את השדה שלו ביומן הספירות.</p>
+    <dl id="glossaryRoot" class="glossary"></dl>
+  </section>
+
+  <section class="card" id="byod">
+    <h2>הביאו נתונים שרישיתם בעצמכם</h2>
+    <p>הכלי רץ בדפדפן בלבד. הקובץ לא נשלח לשרת. מצב זה קיים כדי ללמוד את אותה נוסחה על נתונים שהמשתמש רשאי להריץ — לא כדי למכור את מונדיאל 2018. <a href="licence.html">רישיון Open Data</a> אוסר ניצול מסחרי של הנתונים הפתוחים ושל ניתוח שנגזר מהם.</p>
+    <p class="notice">קבצים שנראים כמו StatsBomb Open Data (מקור «StatsBomb», או תחרות 43 / עונה 3) יידחו כאן. חזרו לדמו החינמי.</p>
+    <label for="userData">קובץ JSON או CSV מקומי</label>
+    <input id="userData" type="file" accept=".json,.csv,text/csv,application/json">
+    <label class="toggle"><input id="userAttest" type="checkbox"> אני מאשר/ת שיש לי רישיון להריץ את הקובץ הזה במחשב שלי, ושהוא אינו StatsBomb Open Data.</label>
+    <div class="actions">
+      <button id="loadUserData" type="button" disabled>הריצו על הקובץ שלי</button>
+      <button id="clearUserData" class="secondary" type="button" disabled title="לא נבחר קובץ לניקוי">נקו קובץ</button>
+      <button id="loadSynthetic" class="secondary" type="button">טענו דוגמה סינתטית</button>
+      <button id="restoreOpenData" class="secondary" type="button" disabled>חזרו לדמו מונדיאל 2018</button>
+    </div>
+    <p id="byodStatus" class="status" role="status" aria-live="polite">USER_LICENSED_DATA: לא נטען קובץ. הדמו הראשוני הוא STATSBOMB_OPEN_DATA ללימוד בלבד.</p>
+    <p class="muted">JSON: מערך שחקנים או עצם עם <code>players</code>. שדות חובה: <code>name</code> ודקות (<code>minutes</code> או <code>totalMinutesProxy</code>). ספירות אופציונליות: pressures, tackles, interceptions, defensiveActions, progressiveActions, keyPasses, passesCompleted, shotXgSum, boxTouches, shotsOnTarget, shots, goals, assists, dribbles, duelsWon. CSV: אותן כותרות בשורה הראשונה; המפריד (פסיק, נקודה-פסיק או טאב) מזוהה אוטומטית, כולל קובץ Excel אירופי עם <code>sep=;</code> ופסיק עשרוני. מספרים עם מפריד אלפים (<code>"1,234"</code>, <code>1 234</code>, <code>1'234</code>, <code>1.234.567</code> בקובץ נקודה-פסיק) נקראים כמספרים; תא עם סימון חסר (<code>-</code>, <code>N/A</code>, <code>#N/A</code>, <code>null</code>) נחשב ריק ולא 0, ומדווח פעם אחת לכל עמודה. קובץ בלי דקות קריאות (אין עמודת <code>minutes</code> / Min / דקות, או שכולה ריקה) נטען אבל מדווח: בלי דקות כל רכיב ל-90 הוא 0 ואף שחקן לא עובר את סף הדקות. שחקן בלי דקות בקובץ שכן יש בו דקות (תא ריק, <code>-</code> או ערך שנפסל) מדווח לפי שם: הוא נטען עם 0 דקות ולא יופיע בדירוג, אחרת היה נעלם בשקט. דקות או ספירה שליליות אינן מדידה — התא נחשב חסר ומדווח לפי שחקן; שחקנים עם 0 דקות נספרים. קובץ תקין שבו אף שחקן (או שחקן אחד בלבד) לא עובר את סף הדקות — ייצוא של משחק אחד מגיע ל-90 דקות, והסף הוא 270 — מדווח בטעינה עם הדקות הגבוהות ביותר בקובץ וערך הסף שהיה מכניס שחקנים לדירוג; הסף לא משתנה לבד, ומדגם קטן עדיין משקר. שורות סיכום בסוף הקובץ (<code>Squad Total</code>, <code>Opponent Total</code>, Total, Average, סה"כ, ממוצע) אינן שחקנים: הן מדולגות ומדווחות, אחרת סך הקבוצה היה מדורג ראשון. ייצוא FBref (Get table as CSV) נקרא כמו שהוא: שורת כותרת-העל שמעל הכותרת (Playing Time, Performance…) מדולגת ומדווחת, וכך גם שורת הכותרת שחוזרת כל 25 שחקנים, שאחרת הייתה נטענת כשחקן בשם Player. טבלת FBref בלי עמודת Min (Defensive Actions, Possession, Passing…) נקראת דרך עמודת <code>90s</code>: דקות = 90s × 90, מעוגל לדקה שלמה ומדווח; כשיש גם Min היא עדיפה. שם שחקן שחוזר בקובץ מדווח לפי שם — עותק זהה של שורה, שתי שורות באותה קבוצה (המזהה השני מקבל <code>#2</code>) או שתי קבוצות (מעבר באמצע עונה בייצוא FBref): כל שורה נטענת ומדורגת בנפרד ולא מאוחדת, כי כל אחת נושאת רק חלק מהדקות של השחקן. הקידוד מזוהה מהבייטים: UTF-8 (עם או בלי BOM), UTF-16 של «Unicode Text», ו-CSV של Excel עברי בקידוד windows-1255 — קידוד שאינו UTF-8 מדווח בשורת הסטטוס. שם שמכיל את המפריד חייב מרכאות (<code>"Silva, Thiago"</code>): שורה עם מספר תאים גדול ממספר הכותרות מדולגת ומדווחת, כי כל הסטטיסטיקה שלה הייתה זזה עמודה ימינה. הכותרות נקראות בלי הבדל בין אותיות גדולות לקטנות, רווחים וקווים תחתונים (<code>Key Passes</code> נטען כ-keyPasses), וגם בקיצורים הנפוצים של FBref/Opta (Player, Squad, Pos, Min, Tkl, Int, KP, xG, SoT, Gls, Ast) ובכותרות עבריות בסיסיות (שם, קבוצה, עמדה, דקות); כל התאמה כזו מדווחת בשורת הסטטוס. כותרת שלא זוהתה (למשל <code>tackle</code> או <code>age</code>) לא נטענת ומדווחת עם הצעה לשם הקרוב, כדי שאף שחקן לא יקבל 0 על סטטיסטיקה שהקובץ כן מכיל. עמדה (<code>position</code>): שם מלא באנגלית או בעברית (Center Back, שוער, קשר, חלוץ) או קוד מקובל (GK, CB, LB, CDM, CM, CAM, ST, LW…), כולל קודי Wyscout לפי צד (RCMF, LDMF, RWF, RCB3); עמדה שלא זוהתה נחשבת OT ומדווחת, כי בנרמול לפי עמדה שחקני OT מושווים רק זה לזה. דוגמה: <code>data/user-dataset.example.json</code>.</p>
+  </section>
+
+  <section class="card">
+    <h2>פרטיות ותנאי שימוש בזמן הריצה</h2>
+    <p>הדמו הוא קבצים סטטיים בלי backend. קובץ שאתם בוחרים במצב «הביאו נתונים» נקרא בדפדפן בלבד — אינו מועלה, נשמר או משותף. אין חשבונות, תשלומים, אימייל, תמיכה תפעולית או שירות AI. מצב המדד נשמר ב־hash המקומי של הדף (לא נשלח לשרת). Open Data מותר למחקר/לימוד בלבד, לא למסחר.</p>
+  </section>
+  <footer>ScoutAI local deterministic demo · לא שירות ניתוח מאומת · <a href="licence.html">רישיון</a> · <a href="offer.html">סדנה</a> · <a href="privacy.html">פרטיות</a> · <a href="terms.html">תנאי שימוש</a></footer>
+</main>
+<script src="demo.js"></script>
+<script>
+  const tableRoot = document.getElementById('playerTable');
+  const tableStatus = document.getElementById('tableStatus');
+  const formulaLine = document.getElementById('formulaLine');
+  const hashStatus = document.getElementById('hashStatus');
+  const lessonRoot = document.getElementById('lessonRoot');
+  const lessonNav = document.getElementById('lessonNav');
+  const fragilityRoot = document.getElementById('fragilityRoot');
+  const selectedSwing = document.getElementById('selectedSwing');
+  const compareSelect = document.getElementById('compareSelect');
+  let store = null;
+  let view = null;
+  let lessonIndex = 0;
+  let glossaryFilter = 'all';
+  const courseAnswers = {
+    unusedField: '',
+    per90: '',
+    kanteCapped: '',
+    weightsManual: '',
+    bumpCanMove: '',
+    splitIsSeason: '',
+    whatMatters: '',
+    unusedTerm: '',
+    commercial: ''
+  };
+  // Quiz <select> id → the courseAnswers key it fills. Shared by sync/read/reset so the three never drift.
+  const QUIZ_FIELDS = Object.freeze({
+    ansUnusedField: 'unusedField',
+    ansPer90: 'per90',
+    ansCap: 'kanteCapped',
+    ansWeights: 'weightsManual',
+    ansBump: 'bumpCanMove',
+    ansSeason: 'splitIsSeason',
+    ansRho: 'whatMatters',
+    ansTerm: 'unusedTerm',
+    ansCommercial: 'commercial'
+  });
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function readSpecFromControls() {
+    return ScoutAIDemo.normalizeMetricSpec({
+      grit: document.getElementById('wGrit').value,
+      involvement: document.getElementById('wInv').value,
+      clutch: document.getElementById('wClutch').value,
+      minMinutes: document.getElementById('minMinutes').value,
+      normalizePosition: document.getElementById('normPos').checked,
+      selectedId: tableRoot.dataset.selected || '',
+      compareId: compareSelect.value || '',
+      outcomeId: document.getElementById('outcomeSelect').value || 'assists',
+      splitId: document.getElementById('splitSelect').value || 'groups',
+      curriculumIndex: Number(document.getElementById('course').dataset.step || 0)
+    });
+  }
+
+  function writeSpecToControls(spec) {
+    const metric = ScoutAIDemo.normalizeMetricSpec(spec);
+    document.getElementById('wGrit').value = metric.grit;
+    document.getElementById('wInv').value = metric.involvement;
+    document.getElementById('wClutch').value = metric.clutch;
+    document.getElementById('minMinutes').value = metric.minMinutes;
+    document.getElementById('normPos').checked = metric.normalizePosition;
+    syncSlider('wGrit', metric.grit, 'Grit, ' + Math.round(metric.grit) + ' אחוז');
+    syncSlider('wInv', metric.involvement, 'Involvement, ' + Math.round(metric.involvement) + ' אחוז');
+    syncSlider('wClutch', metric.clutch, 'Clutch, ' + Math.round(metric.clutch) + ' אחוז');
+    syncSlider('minMinutes', metric.minMinutes, 'סף דקות, ' + Math.round(metric.minMinutes));
+    tableRoot.dataset.selected = metric.selectedId || '';
+    compareSelect.value = metric.compareId || '';
+    document.getElementById('outcomeSelect').value = metric.outcomeId || 'assists';
+    document.getElementById('splitSelect').value = metric.splitId || 'groups';
+    document.getElementById('course').dataset.step = String(metric.curriculumIndex || 0);
+  }
+
+  function syncSlider(id, value, text) {
+    const input = document.getElementById(id);
+    const rounded = Math.round(value);
+    input.value = rounded;
+    input.setAttribute('aria-valuenow', String(rounded));
+    input.setAttribute('aria-valuetext', text);
+    const readout = document.getElementById(id + 'Val');
+    if (readout) readout.textContent = rounded;
+  }
+
+  function deltaCell(value) {
+    if (value == null || value === 0) return '<span class="muted">0</span>';
+    const cls = value > 0 ? 'up' : 'down';
+    const sign = value > 0 ? '+' : '';
+    return '<span class="' + cls + '">' + sign + escapeHtml(value) + '</span>';
+  }
+
+  // The address follows the metric in place. Assigning location.hash added a step to the browser's
+  // history for every move of a slider, so Back walked through old weights and did not leave the lab.
+  // Written once the slider rests: browsers limit how often a page may change its address.
+  let metricHash = '';
+  let hashTimer = 0;
+  function writeHash() {
+    clearTimeout(hashTimer);
+    if (location.hash !== metricHash) history.replaceState(null, '', metricHash);
+  }
+  function persistHash(spec) {
+    metricHash = '#' + ScoutAIDemo.serializeMetricHash(spec);
+    clearTimeout(hashTimer);
+    hashTimer = setTimeout(writeHash, 150);
+  }
+
+  function renderTable(current) {
+    formulaLine.textContent = current.formula;
+    const rows = current.rows;
+    const spec = current.spec;
+    const tag = (current.provenance || 'STATSBOMB_OPEN_DATA');
+    const searchInput = document.getElementById('playerSearch');
+    const clearBtn = document.getElementById('clearSearch');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const posFilter = document.getElementById('posFilter');
+    const posVal = posFilter ? posFilter.value : '';
+    if (clearBtn) {
+      const hasFilter = !!(query || posVal);
+      clearBtn.disabled = !hasFilter;
+      clearBtn.setAttribute('title', hasFilter ? 'נקה את סינון העמדה והחיפוש בטבלה' : 'בחרו עמדה או הקלידו שם שחקן או נבחרת כדי להפעיל סינון');
+    }
+    if (posFilter) {
+      posFilter.disabled = !rows.length;
+      posFilter.setAttribute('title', rows.length
+        ? 'סננו את טבלת הדירוג לפי קבוצת עמדה'
+        : 'אין שחקנים זמינים לסינון');
+    }
+    if (!rows.length) {
+      tableStatus.textContent = tag + ': אין שחקנים מעל סף הדקות.';
+      tableRoot.innerHTML = '<p class="notice">אין שחקנים שעברו את סף הדקות המינימלי (' + escapeHtml(spec.minMinutes) + ' דקות). הורידו את הסף במעבדת המדד למעלה.</p>';
+      return;
+    }
+    const displayRows = posVal ? ScoutAIDemo.filterByPosition(rows, posVal) : rows;
+    const posLabels = { GK: 'שוערים (GK)', DF: 'שחקני הגנה (DF)', MF: 'קשרים (MF)', FW: 'שחקני התקפה וחלוצים (FW)', OT: 'עמדות אחרות (OT)', UT: 'עמדות טכניות/לא ידועות (UT)' };
+    const posLabel = posLabels[posVal] || posVal;
+    const filterDesc = posVal ? ' · סינון: ' + posLabel : '';
+    if (!displayRows.length) {
+      tableStatus.textContent = tag + ': אין שחקנים בעמדה ' + posVal + ' שעוברים את סף הדקות (' + spec.minMinutes + ').';
+      tableRoot.innerHTML = '<p class="notice">אין שחקנים בעמדה זו (' + escapeHtml(posLabel) + ') שעברו את סף הדקות המינימלי (' + escapeHtml(spec.minMinutes) + ' דקות). בחרו עמדה אחרת או הורידו את הסף במעבדת המדד למעלה.</p>';
+      return;
+    }
+    const filteredRows = query
+      ? displayRows.filter(function (row) {
+          const name = (row.name || '').toLowerCase();
+          const team = (row.team || '').toLowerCase();
+          return name.indexOf(query) >= 0 || team.indexOf(query) >= 0;
+        })
+      : displayRows;
+
+    if (!filteredRows.length) {
+      tableStatus.textContent = tag + ': לא נמצאו שחקנים התואמים לחיפוש "' + (searchInput ? searchInput.value.trim() : '') + '".';
+      tableRoot.innerHTML = '<p class="notice">לא נמצאו שחקנים התואמים לחיפוש "' + escapeHtml(searchInput ? searchInput.value.trim() : '') + '" מתוך ' + displayRows.length + ' שחקנים מעל סף הדקות' + escapeHtml(filterDesc) + '. לחצו על "נקה סינון" כדי להציג את כל השחקנים.</p>';
+      return;
+    }
+
+    tableStatus.textContent = tag + ': ' +
+      (query || posVal ? 'מוצגים ' + filteredRows.length + ' מתוך ' + rows.length + ' שחקנים' + (query ? ' (סינון: "' + searchInput.value.trim() + '")' : '') : rows.length + ' שחקנים') +
+      ' אחרי סף ' + spec.minMinutes + ' דקות' + filterDesc + '. שכבה אחת לכל הפיצ\'רים.';
+    const body = filteredRows.map(function (row) {
+      const selected = spec.selectedId && row.id === spec.selectedId;
+      const compared = spec.compareId && row.id === spec.compareId;
+      const cls = selected ? 'selected' : compared ? 'compared' : '';
+      const rowTag = row.provenance || tag;
+      return '<tr role="row" data-id="' + escapeHtml(row.id) + '" tabindex="0"' +
+        (cls ? ' class="' + cls + '"' : '') +
+        ' aria-selected="' + (selected ? 'true' : 'false') + '">' +
+        '<th role="rowheader" scope="row">' + escapeHtml(row.rank) + '<div class="muted">' + deltaCell(row.deltaRank) + '</div></th>' +
+        '<td role="cell" class="c-name">' + escapeHtml(row.name) + '<div class="muted">' + escapeHtml(row.positionGroup) + ' · ' + escapeHtml(row.position || '') + '</div></td>' +
+        '<td role="cell" class="c-team">' + escapeHtml(row.team || '—') + '</td>' +
+        '<td role="cell" class="c-min" data-label="דקות">' + escapeHtml(row.minutes) + '</td>' +
+        '<td role="cell" class="c-score"><span class="badge">' + escapeHtml(rowTag) + '</span> <strong>' + escapeHtml(row.score) + '</strong><div class="muted">' + deltaCell(row.deltaScore) + '</div></td>' +
+        '<td role="cell" class="c-part" data-label="Grit">' + escapeHtml(row.components.grit) + '</td>' +
+        '<td role="cell" class="c-part" data-label="Involvement">' + escapeHtml(row.components.involvement) + '</td>' +
+        '<td role="cell" class="c-part" data-label="Clutch">' + escapeHtml(row.components.clutch) + '</td>' +
+      '</tr>';
+    }).join('');
+    const rawQuery = searchInput ? searchInput.value.trim() : '';
+    const captionBase = tag === 'STATSBOMB_OPEN_DATA'
+      ? (query ? 'דירוג שחקנים לפי המדד הנוכחי, מונדיאל 2018 (סינון: "' + escapeHtml(rawQuery) + '")' : 'דירוג שחקנים לפי המדד הנוכחי, מונדיאל 2018')
+      : (query ? 'דירוג שחקנים לפי המדד הנוכחי, שכבת ' + tag + ' (סינון: "' + escapeHtml(rawQuery) + '")' : 'דירוג שחקנים לפי המדד הנוכחי, שכבת ' + tag);
+    const caption = captionBase + (posVal ? ' — ' + escapeHtml(posLabel) : '');
+    tableRoot.innerHTML =
+      '<table role="table" class="stack rank-stack" aria-describedby="tableStatus">' +
+        '<caption>' + caption + '</caption>' +
+        '<thead role="rowgroup"><tr role="row">' +
+          '<th role="columnheader" scope="col">דירוג ושינוי</th><th role="columnheader" scope="col">שם</th><th role="columnheader" scope="col">קבוצה</th><th role="columnheader" scope="col">דקות</th>' +
+          '<th role="columnheader" scope="col">ציון ושינוי</th><th role="columnheader" scope="col">Grit</th><th role="columnheader" scope="col">Involvement</th><th role="columnheader" scope="col">Clutch</th>' +
+        '</tr></thead><tbody role="rowgroup">' + body + '</tbody></table>';
+  }
+
+  function renderLesson(current) {
+    const steps = current.lesson || [];
+    const statusEl = document.getElementById('lessonStatus');
+    if (lessonIndex >= steps.length) lessonIndex = 0;
+    lessonNav.innerHTML = steps.map(function (step, i) {
+      return '<button type="button" data-step="' + i + '"' +
+        (i === lessonIndex ? ' aria-current="step"' : '') +
+        ' aria-label="שלב ' + (i + 1) + ': ' + escapeHtml(step.title) + '"' +
+        ' title="שלב ' + (i + 1) + ': ' + escapeHtml(step.title) + '">' + (i + 1) + '</button>';
+    }).join('') +
+      '<button type="button" class="secondary" data-step="prev"' +
+      (lessonIndex === 0 || !steps.length ? ' disabled' : '') +
+      ' title="' + (lessonIndex === 0 || !steps.length ? 'אין שלב קודם' : 'עברו לשלב הקודם בשיעור') + '">הקודם</button>' +
+      '<button type="button" class="secondary" data-step="next"' +
+      (lessonIndex >= steps.length - 1 || !steps.length ? ' disabled' : '') +
+      ' title="' + (lessonIndex >= steps.length - 1 || !steps.length ? 'אין שלב הבא' : 'עברו לשלב הבא בשיעור') + '">הבא</button>';
+    const step = steps[lessonIndex];
+    if (!step) {
+      if (statusEl) statusEl.textContent = 'בחרו שחקן בטבלה כדי לראות את שלבי השיעור השקוף.';
+      lessonRoot.innerHTML = '<article class="lesson-step"><h3>בחרו שחקן</h3><p>לחצו על שורה בטבלה כדי לראות איך הציון שלו מורכב ממספרים גולמיים.</p></article>';
+      return;
+    }
+    if (statusEl && current.selected) {
+      statusEl.textContent = current.selected.name + ' — שלב ' + (lessonIndex + 1) + ' מתוך ' + steps.length + ': ' + step.title + '.';
+    }
+    const bars = (current.contributions || []).map(function (item) {
+      return '<div class="bar-row"><span>' + escapeHtml(item.label) + '</span><div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, item.share) + '%"></div></div><span>' + escapeHtml(item.share) + '</span></div>';
+    }).join('');
+    let extra = '';
+    if (lessonIndex === 1 || lessonIndex === 2) {
+      extra = '<table><caption>גורמים גולמיים ל-90 דקות</caption><thead><tr><th scope="col">גורם גולמי</th><th scope="col">ל-90 דקות</th><th scope="col">נכנס ל</th></tr></thead><tbody>' +
+        (current.mapping || []).map(function (row) {
+          return '<tr><td>' + escapeHtml(row.factor) + '</td><td>' + escapeHtml(row.value) + '</td><td>' + escapeHtml(row.feeds) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    if (lessonIndex === 3) extra = '<div class="bars">' + bars + '</div>';
+    lessonRoot.innerHTML = '<article class="lesson-step"><h3>' + escapeHtml(step.title) + '</h3><p>' + escapeHtml(step.body) + '</p>' + extra + '</article>';
+  }
+
+  function setExerciseButton(btn, disabled, text, otherBtn) {
+    if (!btn) return;
+    const hadFocus = document.activeElement === btn;
+    btn.disabled = disabled;
+    btn.setAttribute('title', text);
+    btn.setAttribute('aria-label', text);
+    if (hadFocus && disabled) {
+      if (otherBtn && !otherBtn.disabled) otherBtn.focus();
+      else document.getElementById('exerciseSummary').focus();
+    }
+  }
+
+  function renderExercise(current) {
+    const exercise = current.exercise;
+    const applyHint = document.getElementById('applyHint');
+    const resetExercise = document.getElementById('resetExercise');
+    if (!exercise) {
+      document.getElementById('exercisePrompt').textContent = 'טוען תרגיל מודרך לבחינת בלמים…';
+      document.getElementById('exerciseSummary').textContent = 'אין נתוני תרגיל זמינים עבור השכבה הנוכחית.';
+      document.getElementById('exerciseChecks').innerHTML = '';
+      setExerciseButton(applyHint, true, 'אין נתוני תרגיל זמינים עבור השכבה הנוכחית', resetExercise);
+      setExerciseButton(resetExercise, true, 'אין נתוני תרגיל זמינים עבור השכבה הנוכחית', applyHint);
+      return;
+    }
+    const spec = current.spec;
+    const hintApplied = spec && Number(spec.grit) === 70 && Number(spec.involvement) === 20 &&
+      Number(spec.clutch) === 10 && Boolean(spec.normalizePosition);
+    setExerciseButton(applyHint, hintApplied, hintApplied
+      ? 'נקודת ההתחלה של התרגיל (70/20/10 + נרמול עמדה) כבר מיושמת'
+      : 'הציעו נקודת התחלה (70/20/10 + נרמול עמדה)', resetExercise);
+    const isDefault = spec && Number(spec.grit) === 40 && Number(spec.involvement) === 30 &&
+      Number(spec.clutch) === 30 && !spec.normalizePosition;
+    setExerciseButton(resetExercise, isDefault, isDefault
+      ? 'משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)'
+      : 'אפסו את משקלות המדד לברירת המחדל של המעבדה (40/30/30)', applyHint);
+    document.getElementById('exercisePrompt').textContent = exercise.prompt;
+    document.getElementById('exerciseSummary').textContent = (exercise.passed ? 'עברתם. ' : 'עדיין לא. ') + exercise.summary;
+    document.getElementById('exerciseChecks').innerHTML = exercise.checks.map(function (item) {
+      return '<li class="' + (item.pass ? 'pass' : 'fail') + '">' +
+        '<span class="check-flag">' + (item.pass ? 'עבר' : 'לא עבר') + '</span>' +
+        escapeHtml(item.label) +
+        '<div class="muted">' + escapeHtml(item.detail) + '</div></li>';
+    }).join('');
+  }
+
+  function renderRadar(current) {
+    const radar = current.radar;
+    const rows = current.rows || [];
+    const spec = current.spec;
+    const previous = compareSelect.value;
+    compareSelect.innerHTML = '<option value="">— בלי השוואה —</option>' + rows.map(function (row) {
+      return '<option value="' + escapeHtml(row.id) + '">' +
+        escapeHtml(row.name) + ' (' + escapeHtml(row.team || '') + ', ' + escapeHtml(row.positionGroup) + ')</option>';
+    }).join('');
+    const keep = spec.compareId || previous;
+    if (keep && rows.some(function (row) { return row.id === keep; })) compareSelect.value = keep;
+    compareSelect.disabled = !rows.length || !current.selected;
+    if (!rows.length) {
+      compareSelect.setAttribute('title', 'אין שחקנים זמינים להשוואה');
+    } else if (!current.selected) {
+      compareSelect.setAttribute('title', 'בחרו שחקן בטבלה כדי לבחור שחקן להשוואה');
+    } else {
+      compareSelect.setAttribute('title', 'בחרו שחקן להשוואה מול ' + current.selected.name);
+    }
+    const clearCompare = document.getElementById('clearCompare');
+    if (clearCompare) {
+      clearCompare.disabled = !current.selected || !radar || !radar.b;
+      if (radar && radar.b) {
+        clearCompare.setAttribute('title', 'בטלו את השוואת ' + radar.b.name + ' וחזרו להצגת ' + radar.a.name + ' בלבד');
+        clearCompare.setAttribute('aria-label', 'בטלו את השוואת ' + radar.b.name + ' וחזרו להצגת ' + radar.a.name + ' בלבד');
+      } else {
+        clearCompare.setAttribute('title', 'אין שחקן השוואה פעיל לביטול');
+        clearCompare.setAttribute('aria-label', 'אין שחקן השוואה פעיל לביטול');
+      }
+    }
+    if (!rows.length) {
+      document.getElementById('radarRoot').innerHTML = '<p class="notice">אין שחקנים מעל סף הדקות (' + escapeHtml(current.spec.minMinutes) + ' דקות). הורידו את סף הדקות במעבדה כדי לבנות מכ״ם השוואה.</p>';
+      document.getElementById('radarTable').innerHTML = '';
+      document.getElementById('radarStatus').textContent = 'אין שחקנים שעברו את סף הדקות המינימלי לבניית מכ״ם.';
+      return;
+    }
+    if (!radar || !radar.a) {
+      document.getElementById('radarRoot').innerHTML = '<p class="notice">בחרו שחקן בטבלה כדי לבנות מכ״ם השוואה.</p>';
+      document.getElementById('radarTable').innerHTML = '';
+      document.getElementById('radarStatus').textContent = 'בחרו שחקן בטבלה כדי לבנות מכ״ם.';
+      return;
+    }
+    document.getElementById('radarStatus').textContent = radar.b
+      ? radar.a.name + ' מול ' + radar.b.name + ' — ערכים גולמיים אחרי אותן תקרות, לא אחוזון ליגה.'
+      : radar.a.name + ' — בחרו שחקן שני מהרשימה כדי להשוות.';
+    const guides = (radar.axes || []).map(function (axis) {
+      return '<line x1="' + radar.cx + '" y1="' + radar.cy + '" x2="' + axis.x + '" y2="' + axis.y + '" stroke="#c5d0c6"></line>' +
+        '<text x="' + axis.labelX + '" y="' + axis.labelY + '" font-size="9" text-anchor="middle" fill="#2d3a32">' +
+        escapeHtml(axis.label.replace(' /90', '')) + '</text>';
+    }).join('');
+    const rings = [25, 50, 75, 100].map(function (pct) {
+      const pts = (radar.axes || []).map(function (_, index) {
+        const angle = -Math.PI / 2 + (2 * Math.PI * index / radar.axes.length);
+        const r = radar.radius * pct / 100;
+        return (radar.cx + Math.cos(angle) * r) + ',' + (radar.cy + Math.sin(angle) * r);
+      }).join(' ');
+      return '<polygon points="' + pts + '" fill="none" stroke="#d5ddd4"></polygon>';
+    }).join('');
+    const polyA = radar.a
+      ? '<polygon points="' + radar.a.points + '" fill="rgba(20,92,61,0.28)" stroke="#145c3d" stroke-width="2"></polygon>'
+      : '';
+    const polyB = radar.b
+      ? '<polygon points="' + radar.b.points + '" fill="rgba(138,90,0,0.18)" stroke="#8a5a00" stroke-width="2" stroke-dasharray="6 4"></polygon>'
+      : '';
+    document.getElementById('radarRoot').innerHTML =
+      '<svg viewBox="0 0 320 320" role="img" aria-label="מכ״ם השוואת רכיבים גולמיים">' +
+      rings + guides + polyA + polyB + '</svg>';
+    const axes = radar.a.values;
+    document.getElementById('radarTable').innerHTML =
+      '<table><caption>רכיבים גולמיים אחרי תקרה, אותה נוסחה כמו הציון</caption><thead><tr>' +
+        '<th scope="col">רכיב</th><th scope="col">נכנס ל</th>' +
+        '<th scope="col">' + escapeHtml(radar.a.name) + '</th>' +
+        (radar.b ? '<th scope="col">' + escapeHtml(radar.b.name) + '</th>' : '') +
+      '</tr></thead><tbody>' +
+      axes.map(function (item, index) {
+        const other = radar.b ? radar.b.values[index] : null;
+        return '<tr><td>' + escapeHtml(item.label) + '</td><td>' + escapeHtml(item.feeds) + '</td><td>' +
+          escapeHtml(item.raw) + ' → ' + escapeHtml(item.scaled) +
+          (other ? '</td><td>' + escapeHtml(other.raw) + ' → ' + escapeHtml(other.scaled) : '') +
+          '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function renderExport(current) {
+    const bundle = current.exportBundle;
+    const downloadCsv = document.getElementById('downloadCsv');
+    const copyMethod = document.getElementById('copyMethod');
+    const downloadJson = document.getElementById('downloadJson');
+    if (copyMethod) {
+      copyMethod.disabled = !bundle;
+      copyMethod.setAttribute('title', bundle ? 'העתיקו את פסקת המתודולוגיה ללוח' : 'הגדירו משקלות במעבדה כדי להעתיק פסקת מתודולוגיה');
+    }
+    if (downloadJson) {
+      downloadJson.disabled = !bundle;
+      downloadJson.setAttribute('title', bundle ? 'הורידו קובץ JSON של הגדרת המדד' : 'הגדירו משקלות במעבדה כדי להוריד JSON');
+    }
+    if (downloadCsv) {
+      downloadCsv.disabled = !current.selected;
+      if (current.selected) {
+        downloadCsv.setAttribute('title', 'הורידו ספר ספירות וייחוס (CSV) עבור ' + current.selected.name);
+      } else {
+        downloadCsv.setAttribute('title', 'בחרו שחקן בטבלה כדי לייצא ספר ספירות ב-CSV');
+      }
+    }
+    const copyJson = document.getElementById('copyJson');
+    if (copyJson) {
+      copyJson.disabled = !bundle;
+      if (bundle) {
+        copyJson.setAttribute('title', 'העתיקו את חבילת ה-JSON המקומית ללוח');
+      } else {
+        copyJson.setAttribute('title', 'הגדירו משקלות במעבדה כדי להעתיק JSON');
+      }
+    }
+    if (!bundle) {
+      document.getElementById('methodText').textContent = 'הגדירו משקלות במעבדה כדי ליצור פסקת מתודולוגיה.';
+      document.getElementById('exportJson').textContent = 'הגדירו משקלות במעבדה כדי ליצור חבילת ייצוא ב-JSON.';
+      return;
+    }
+    document.getElementById('methodText').textContent = bundle.methodologyHe;
+    document.getElementById('exportJson').textContent = JSON.stringify(bundle, null, 2);
+  }
+
+  function renderGlossary(current) {
+    const rawItems = current.glossary || ScoutAIDemo.EVENT_GLOSSARY;
+    const totalCount = rawItems.length;
+    const usedCount = rawItems.filter(function (it) { return it.usedInScore; }).length;
+    const unusedCount = rawItems.filter(function (it) { return !it.usedInScore; }).length;
+
+    const filterAllBtn = document.getElementById('filterGlossAll');
+    const filterUsedBtn = document.getElementById('filterGlossUsed');
+    const filterUnusedBtn = document.getElementById('filterGlossUnused');
+    if (filterAllBtn) {
+      filterAllBtn.textContent = 'כל המונחים (' + totalCount + ')';
+      filterAllBtn.setAttribute('aria-pressed', glossaryFilter === 'all' ? 'true' : 'false');
+    }
+    if (filterUsedBtn) {
+      filterUsedBtn.textContent = 'נכנס לנוסחה (' + usedCount + ')';
+      filterUsedBtn.setAttribute('aria-pressed', glossaryFilter === 'used' ? 'true' : 'false');
+    }
+    if (filterUnusedBtn) {
+      filterUnusedBtn.textContent = 'לא בנוסחה (' + unusedCount + ')';
+      filterUnusedBtn.setAttribute('aria-pressed', glossaryFilter === 'unused' ? 'true' : 'false');
+    }
+
+    const items = rawItems.filter(function (item) {
+      if (glossaryFilter === 'used') return item.usedInScore;
+      if (glossaryFilter === 'unused') return !item.usedInScore;
+      return true;
+    });
+
+    const statusEl = document.getElementById('glossaryStatus');
+    if (statusEl) {
+      const filterLabel = glossaryFilter === 'used'
+        ? 'מוצגים ' + items.length + ' מתוך ' + totalCount + ' מונחים שנכנסים לנוסחה.'
+        : (glossaryFilter === 'unused'
+          ? 'מוצגים ' + items.length + ' מתוך ' + totalCount + ' מונחים שאינם נכנסים לנוסחה.'
+          : 'מוצגים כל ' + totalCount + ' מונחי המילון.');
+      const playerNote = current.selected ? ' ערכים חיים עבור ' + current.selected.name + '.' : '';
+      statusEl.textContent = filterLabel + playerNote + ' לחצו על כפתור מונח כדי להדגיש את השדה שלו ביומן הספירות.';
+    }
+
+    const root = document.getElementById('glossaryRoot');
+    if (!items.length) {
+      root.innerHTML = '<p class="notice">לא נמצאו מונחים התואמים לסינון הנוכחי.</p>';
+      return;
+    }
+
+    root.innerHTML = items.map(function (item) {
+      const live = item.selectedName
+        ? ' אצל ' + item.selectedName + ': ' +
+          (item.selectedTotal == null ? '—' : item.selectedTotal) +
+          (item.selectedPer90 == null ? '' : ' · ' + item.selectedPer90 + '/90') + '.'
+        : '';
+      const fieldName = item.field || item.type;
+      return '<div class="' + (item.usedInScore ? '' : 'unused') + '" id="gloss-' + escapeHtml(fieldName) + '"><dt>' +
+        '<button type="button" class="secondary" data-field="' + escapeHtml(item.field || '') + '"' +
+        ' title="הציגו את שדה ' + escapeHtml(fieldName) + ' ביומן ספירות האירועים"' +
+        ' aria-label="הציגו את שדה ' + escapeHtml(fieldName) + ' ביומן ספירות האירועים">' +
+        escapeHtml(item.type) + ' — ' + escapeHtml(item.he) + '</button>' +
+        ' <span class="badge">' + escapeHtml(item.feeds) + '</span>' +
+        ' <code>' + escapeHtml(item.filePath || '') + '</code></dt><dd>' +
+        escapeHtml(item.body) +
+        '<div class="muted">' + escapeHtml(live) + '</div></dd></div>';
+    }).join('');
+  }
+
+  function renderExplorer(current) {
+    const explorer = current.explorer;
+    const root = document.getElementById('explorerTable');
+    const receipt = document.getElementById('explorerReceipt');
+    const status = document.getElementById('explorerStatus');
+    const filterUsed = document.getElementById('filterUsedFields');
+    const onlyUsed = filterUsed && filterUsed.checked;
+    if (filterUsed) {
+      filterUsed.disabled = !explorer || !explorer.player;
+      filterUsed.setAttribute('title', !explorer || !explorer.player
+        ? 'בחרו שחקן בטבלה כדי לסנן את שדות יומן הספירות'
+        : (onlyUsed ? 'בטלו את הסינון כדי להציג את כל השדות שנאספו' : 'הציגו רק שדות המשפיעים על ציון המדד'));
+    }
+    const csvBtn = document.getElementById('downloadExplorerCsv');
+    if (csvBtn) {
+      csvBtn.disabled = !explorer || !explorer.player;
+      csvBtn.setAttribute('title', !explorer || !explorer.player
+        ? 'בחרו שחקן בטבלה כדי לייצא את חוקר הספירות ב-CSV'
+        : 'הורידו את ' + (onlyUsed ? 'שדות הציון' : 'כל השדות') + ' של ' + explorer.player.name + ' כקובץ CSV');
+    }
+    if (!explorer || !explorer.player) {
+      status.textContent = 'בחרו שחקן בטבלה כדי לראות את הספירות מאחורי המספרים.';
+      root.innerHTML = '<p class="notice">בחרו שחקן בטבלה כדי לראות את יומן הספירות המלא.</p>';
+      receipt.innerHTML = '';
+      return;
+    }
+    const allRows = explorer.rows || [];
+    const rows = onlyUsed ? allRows.filter(function (row) { return row.usedInScore; }) : allRows;
+    status.textContent = explorer.honesty + (onlyUsed
+      ? ' · מוצגים ' + rows.length + ' שדות שנכנסים לציון.'
+      : ' · מוצגים כל ' + allRows.length + ' השדות (כולל שדות שלא בנוסחה).');
+    receipt.innerHTML = (explorer.receipt || []).map(function (item) {
+      return '<li><strong>' + escapeHtml(item.step) + ':</strong> ' + escapeHtml(item.detail) + '</li>';
+    }).join('');
+    if (!rows.length) {
+      root.innerHTML = '<p class="notice">אין שדות שנכנסים לציון המדד עבור שחקן זה.</p>';
+      return;
+    }
+    root.innerHTML =
+      '<table role="table" class="stack explorer-stack" aria-describedby="explorerStatus">' +
+        '<caption>ספירות מ-' + escapeHtml(explorer.player.name) + ' ב־' +
+          escapeHtml(explorer.dataset || (current.source && current.source.dataset) || 'user-upload') +
+          ' · ' + escapeHtml(explorer.provenance || current.provenance || '') +
+          (onlyUsed ? ' (שדות הציון בלבד)' : '') + '</caption>' +
+        '<thead role="rowgroup"><tr role="row">' +
+          '<th role="columnheader" scope="col">שדה</th><th role="columnheader" scope="col">סוג StatsBomb</th><th role="columnheader" scope="col">ספירה</th>' +
+          '<th role="columnheader" scope="col">/90 מחושב</th><th role="columnheader" scope="col">/90 בקובץ</th>' +
+          '<th role="columnheader" scope="col">תקרה</th><th role="columnheader" scope="col">סקייל</th><th role="columnheader" scope="col">נכנס ל</th>' +
+        '</tr></thead><tbody role="rowgroup">' +
+        rows.map(function (row) {
+          return '<tr role="row" id="field-' + escapeHtml(row.key) + '" data-field="' + escapeHtml(row.key) + '"' +
+            (row.usedInScore ? '' : ' class="unused"') + '>' +
+            '<th role="rowheader" scope="row"><code>' + escapeHtml(row.filePath) + '</code><div class="muted">' + escapeHtml(row.label) + '</div></th>' +
+            '<td role="cell" data-label="סוג StatsBomb">' + escapeHtml(row.type) + '</td>' +
+            '<td role="cell" data-label="ספירה">' + escapeHtml(row.total) + '</td>' +
+            '<td role="cell" data-label="/90 מחושב">' + escapeHtml(row.per90) + '</td>' +
+            '<td role="cell" data-label="/90 בקובץ">' + escapeHtml(row.per90File == null ? '—' : row.per90File) + '</td>' +
+            '<td role="cell" data-label="תקרה">' + escapeHtml(row.cap == null ? '—' : row.cap) + (row.capped ? ' <span class="down">חתוך</span>' : '') + '</td>' +
+            '<td role="cell" data-label="סקייל">' + escapeHtml(row.scaled == null ? '—' : row.scaled) + '</td>' +
+            '<td role="cell" data-label="נכנס ל">' + escapeHtml(row.feeds) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+  }
+
+  function renderValidation(current) {
+    const report = current.validation;
+    const hasRows = current.rows && current.rows.length > 0;
+    const outcomeSelect = document.getElementById('outcomeSelect');
+    const splitSelect = document.getElementById('splitSelect');
+    if (outcomeSelect) outcomeSelect.disabled = !hasRows;
+    if (splitSelect) splitSelect.disabled = !hasRows;
+    const resetValidation = document.getElementById('resetValidation');
+    if (resetValidation) {
+      const isDefault = outcomeSelect && outcomeSelect.value === 'assists' &&
+        splitSelect && splitSelect.value === 'groups';
+      resetValidation.disabled = isDefault || !hasRows;
+      resetValidation.setAttribute('title', isDefault
+        ? 'הגדרות האימות כבר בברירת המחדל (בישולים, בתים A–D מול E–H)'
+        : 'אפסו את יעד החיזוי ושיטת הפיצול לברירת המחדל (בישולים, בתים A–D מול E–H)');
+    }
+    const statusEl = document.getElementById('validateStatus');
+    const verdictEl = document.getElementById('validateVerdict');
+    const statsEl = document.getElementById('validateStats');
+    const tablesEl = document.getElementById('validateTables');
+    if (!report || !hasRows) {
+      statusEl.textContent = 'אין שחקנים שעוברים את סף הדקות לאימות.';
+      verdictEl.textContent = 'הורידו את סף הדקות במעבדה כדי לאמת את המדד מול מדגם מוחזק.';
+      statsEl.innerHTML = '';
+      tablesEl.innerHTML = '<p class="notice">הורידו את סף הדקות במעבדה כדי לחשב קורלציה ואימות מול מדגם מוחזק.</p>';
+      return;
+    }
+    statusEl.textContent =
+      (report.leaky ? 'דליפה. ' : 'יעד לא בנוסחה. ') + report.splitLabel +
+      ' · אימון n=' + report.train.n + ' ρ=' + report.train.rho +
+      ' · מבחן n=' + report.test.n + ' ρ=' + report.test.rho +
+      (report.rhoDrop == null ? '' : ' · Δρ=' + report.rhoDrop);
+    verdictEl.textContent = report.verdict + ' ' + report.honesty;
+    function rhoLine(label, stats) {
+      const cr = stats.componentRho || {};
+      return '<article class="lesson-step"><h3>' + label + '</h3>' +
+        '<p>n=' + escapeHtml(stats.n) + ' · Spearman ρ=' + escapeHtml(stats.rho) + '</p>' +
+        '<p class="muted">ρ רכיבים מול היעד: Grit ' + escapeHtml(cr.grit) +
+        ' · Involvement ' + escapeHtml(cr.involvement) +
+        ' · Clutch ' + escapeHtml(cr.clutch) + '</p></article>';
+    }
+    document.getElementById('validateStats').innerHTML =
+      rhoLine('אימון', report.train) + rhoLine('מבחן', report.test);
+    function topTable(title, rows, id) {
+      return '<table><caption>' + title + '</caption><thead><tr>' +
+        '<th scope="col">שם</th><th scope="col">קבוצה</th><th scope="col">ציון</th><th scope="col">יעד</th>' +
+        '</tr></thead><tbody>' +
+        (rows || []).map(function (row) {
+          return '<tr><th scope="row">' + escapeHtml(row.name) + '</th><td>' +
+            escapeHtml(row.team) + '</td><td>' + escapeHtml(row.score) + '</td><td>' +
+            escapeHtml(row.outcome) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    document.getElementById('validateTables').innerHTML =
+      topTable('חמשת הראשונים לפי המדד — מבחן', report.test.topMetric) +
+      topTable('חמשת הראשונים לפי היעד — מבחן', report.test.topOutcome);
+  }
+
+  function courseQuizHtml(lesson) {
+    if (lesson.id === 'events') {
+      return '<label for="ansUnusedField">איזה שדה נאסף ולא נכנס לנוסחה?</label>' +
+        '<select id="ansUnusedField">' +
+          '<option value="">— בחרו —</option>' +
+          '<option value="pressures">pressures (לחיצות)</option>' +
+          '<option value="dribbles">dribbles (כדרורים)</option>' +
+          '<option value="shotXgSum">shotXgSum (xG)</option>' +
+          '<option value="keyPasses">keyPasses (מסירות מפתח)</option>' +
+        '</select>';
+    }
+    if (lesson.id === 'per90') {
+      return '<label for="ansPer90">90 לחיצות ב-180 דקות = ? ל-90 דקות</label>' +
+        '<select id="ansPer90">' +
+          '<option value="">— בחרו —</option>' +
+          '<option value="90">90</option>' +
+          '<option value="45">45</option>' +
+          '<option value="180">180</option>' +
+        '</select>';
+    }
+    if (lesson.id === 'caps') {
+      return '<label for="ansCap">26.5 לחיצות/90 מעל תקרה 18 — מה הסקייל?</label>' +
+        '<select id="ansCap">' +
+          '<option value="">— בחרו —</option>' +
+          '<option value="yes">100, כי התקרה חותכת</option>' +
+          '<option value="no">יותר מ-100, כי 26.5 גדול</option>' +
+        '</select>';
+    }
+    if (lesson.id === 'weights') {
+      return '<label for="ansWeights">המשקלות במעבדה הן</label>' +
+        '<select id="ansWeights">' +
+          '<option value="">— בחרו —</option>' +
+          '<option value="yes">ידניות ושרירותיות, לא מודל מכויל</option>' +
+          '<option value="no">כיול מדעי מעונת 2018</option>' +
+        '</select>';
+    }
+    if (lesson.id === 'fragility') {
+      return '<label for="ansBump">האם +10 למשקל יכול להזיז את החמישייה?</label>' +
+        '<select id="ansBump">' +
+          '<option value="">— בחרו —</option>' +
+          '<option value="yes">כן, הדירוג שברירי</option>' +
+          '<option value="no">לא, הציון יציב</option>' +
+        '</select>';
+    }
+    if (lesson.id === 'holdout') {
+      return '<label for="ansSeason">האם פיצול הבתים A–D / E–H הוא עונה חדשה?</label>' +
+        '<select id="ansSeason">' +
+          '<option value="">— בחרו —</option>' +
+          '<option value="no">לא — אותו מונדיאל, שני מדגמי קבוצות</option>' +
+          '<option value="yes">כן — זו העונה המוחזקת</option>' +
+        '</select>' +
+        '<label for="ansRho">איזה Spearman קובע אם המדד מכליל?</label>' +
+        '<select id="ansRho">' +
+          '<option value="">— בחרו —</option>' +
+          '<option value="test">ρ במבחן</option>' +
+          '<option value="train">ρ באימון</option>' +
+        '</select>';
+    }
+    if (lesson.id === 'honesty') {
+      return '<label for="ansTerm">מונח שנאסף ולא נכנס לציון</label>' +
+        '<select id="ansTerm">' +
+          '<option value="">— בחרו —</option>' +
+          '<option value="Pressure">Pressure</option>' +
+          '<option value="dribble">Dribble / Goal / Assist</option>' +
+          '<option value="Pass">Pass</option>' +
+        '</select>' +
+        '<label for="ansCommercial">האם מותר למכור ניתוח על הנתונים האלה?</label>' +
+        '<select id="ansCommercial">' +
+          '<option value="">— בחרו —</option>' +
+          '<option value="no">לא — Open Data אסור למסחר</option>' +
+          '<option value="yes">כן, אם נותנים קרדיט</option>' +
+        '</select>';
+    }
+    return '<p class="muted">התרגיל חי במעבדת הבלמים למעלה — הזיזו משקלות עד שהבדיקה ירוקה.</p>';
+  }
+
+  function syncQuizControls(lesson) {
+    Object.keys(QUIZ_FIELDS).forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el && courseAnswers[QUIZ_FIELDS[id]]) el.value = courseAnswers[QUIZ_FIELDS[id]];
+    });
+  }
+
+  function readQuizAnswers() {
+    Object.keys(QUIZ_FIELDS).forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) courseAnswers[QUIZ_FIELDS[id]] = el.value;
+    });
+    return courseAnswers;
+  }
+
+  function answeredCount() {
+    return Object.keys(courseAnswers).filter(function (key) {
+      return Boolean(courseAnswers[key]);
+    }).length;
+  }
+
+  // Keeps the reset button and the live status honest about how many quiz answers are stored.
+  function syncQuizStatus(justReset) {
+    const total = Object.keys(courseAnswers).length;
+    const answered = answeredCount();
+    const btn = document.getElementById('resetQuiz');
+    if (btn) {
+      btn.disabled = answered === 0;
+      btn.setAttribute('title', answered
+        ? 'מחקו ' + answered + ' תשובות שסומנו בשיעור'
+        : 'אין תשובות למחיקה — ענו קודם על שאלה בשיעור');
+    }
+    const status = document.getElementById('courseQuizStatus');
+    if (!status) return;
+    if (justReset) {
+      status.textContent = 'תשובות השיעור נמחקו. כל ' + total + ' השאלות פתוחות מחדש.';
+      return;
+    }
+    status.textContent = (answered
+      ? answered + '/' + total + ' שאלות נענו.'
+      : 'לא נענתה אף שאלה מתוך ' + total + '.') +
+      ' התשובות נשמרות בדפדפן בלבד ואינן נשלחות לשום מקום.';
+  }
+
+  // Clears the DOM <select>s first: renderCurriculum re-reads them, so an un-cleared
+  // select on the visible lesson would write its old answer straight back in.
+  function resetQuizAnswers() {
+    Object.keys(QUIZ_FIELDS).forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    Object.keys(courseAnswers).forEach(function (key) { courseAnswers[key] = ''; });
+  }
+
+  function isCourseHintApplied(current, hint) {
+    if (!hint || !current || !current.spec) return false;
+    const spec = current.spec;
+    return Object.keys(hint).every(function (key) {
+      if (key === 'selectedId') {
+        const currentId = (current.selected && current.selected.id) || spec.selectedId;
+        return currentId === hint.selectedId;
+      }
+      if (key === 'normalizePosition') {
+        return Boolean(spec.normalizePosition) === Boolean(hint.normalizePosition);
+      }
+      if (typeof hint[key] === 'number') {
+        return Number(spec[key]) === Number(hint[key]);
+      }
+      return String(spec[key] || '') === String(hint[key] || '');
+    });
+  }
+
+  function renderCurriculum(current) {
+    const answers = readQuizAnswers();
+    const lessons = ScoutAIDemo.evaluateCurriculum({
+      spec: current.spec,
+      selected: current.selected,
+      explorer: current.explorer,
+      validation: current.validation,
+      exercise: current.exercise,
+      answers: answers
+    });
+    const idx = Math.min(lessons.length - 1, Math.max(0, current.spec.curriculumIndex || 0));
+    document.getElementById('course').dataset.step = String(idx);
+    const passedCount = lessons.filter(function (item) { return item.passed; }).length;
+    document.getElementById('courseProgress').textContent = lessons.length
+      ? 'צעד ' + (idx + 1) + ' מתוך ' + lessons.length + ' · ' +
+        passedCount + '/' + lessons.length + ' צעדים עברו. סיום = יושרה, לא ρ גבוה.'
+      : 'אין צעדי שיעור להצגה.';
+    syncQuizStatus();
+    document.getElementById('courseNav').innerHTML = lessons.map(function (lesson, i) {
+      const state = lesson.passed ? 'עבר' : 'לא עבר';
+      const label = 'צעד ' + (i + 1) + ' מתוך ' + lessons.length + ': ' +
+        escapeHtml(lesson.title) + ' — ' + state;
+      return '<button type="button" data-course="' + i + '"' +
+        (i === idx ? ' aria-current="step"' : '') +
+        (lesson.passed ? ' class="done"' : '') +
+        ' title="' + label + (i === idx ? ' (הצעד הנוכחי)' : '') + '"' +
+        ' aria-label="' + label + '">' + (i + 1) + '</button>';
+    }).join('') +
+      '<button type="button" class="secondary" data-course="prev"' + (idx <= 0 || !lessons.length ? ' disabled' : '') +
+      ' title="' + (idx <= 0 || !lessons.length ? 'אתם בצעד הראשון' : 'חזרו לצעד ' + idx) + '">הקודם</button>' +
+      '<button type="button" class="secondary" data-course="next"' + (idx >= lessons.length - 1 || !lessons.length ? ' disabled' : '') +
+      ' title="' + (idx >= lessons.length - 1 || !lessons.length ? 'אתם בצעד האחרון' : 'המשיכו לצעד ' + (idx + 2)) + '">הבא</button>';
+    const lesson = lessons[idx];
+    if (!lesson) {
+      document.getElementById('courseRoot').innerHTML =
+        '<p class="notice">אין צעד שיעור להצגה כרגע. טענו מחדש את הדף או חזרו לדמו מונדיאל 2018.</p>';
+      return;
+    }
+    const hintApplied = Boolean(lesson.hint && isCourseHintApplied(current, lesson.hint));
+    const hintTitle = !lesson.hint ? '' : (hintApplied
+      ? 'נקודת ההתחלה של השיעור כבר מיושמת'
+      : (lesson.id === 'caps'
+        ? 'בחרו את N\'Golo Kanté להדגמת תקרות שרירותיות'
+        : (lesson.id === 'defenders'
+          ? 'הציעו נקודת התחלה (70/20/10 + נרמול עמדה)'
+          : 'הציעו נקודת התחלה לשיעור')));
+    const hintBtn = lesson.hint
+      ? '<button type="button" class="secondary" id="courseHint"' +
+        (hintApplied ? ' disabled' : '') +
+        ' title="' + escapeHtml(hintTitle) + '">' +
+        'הציעו נקודת התחלה לשיעור</button>'
+      : '';
+    document.getElementById('courseRoot').innerHTML =
+      '<article class="lesson-step"><h3>' + escapeHtml(lesson.title) + '</h3>' +
+      '<p>' + escapeHtml(lesson.body) + '</p>' +
+      '<p><strong>תרגיל:</strong> ' + escapeHtml(lesson.exercise) + '</p>' +
+      '<div class="quiz">' + courseQuizHtml(lesson) + '</div>' +
+      hintBtn +
+      '<ul class="checks">' + lesson.checks.map(function (item) {
+        return '<li class="' + (item.pass ? 'pass' : 'fail') + '">' +
+          '<span class="check-flag">' + (item.pass ? 'עבר' : 'לא עבר') + '</span>' +
+          escapeHtml(item.label) +
+          '<div class="muted">' + escapeHtml(item.detail || '') + '</div></li>';
+      }).join('') + '</ul></article>';
+    syncQuizControls(lesson);
+  }
+
+  function renderFragility(current) {
+    const rows = current.rows || [];
+    const resetFragility = document.getElementById('resetFragility');
+    if (resetFragility) {
+      const spec = current.spec;
+      const isDefault = spec && Number(spec.grit) === 40 && Number(spec.involvement) === 30 &&
+        Number(spec.clutch) === 30;
+      resetFragility.disabled = !rows.length || Boolean(isDefault);
+      resetFragility.setAttribute('title', isDefault
+        ? 'משקלות המדד כבר בברירת המחדל (40/30/30)'
+        : 'אפסו את משקלות המדד לברירת המחדל (40/30/30)');
+    }
+    if (!rows.length) {
+      selectedSwing.textContent = 'אין שחקנים שעברו את סף הדקות המינימלי.';
+      fragilityRoot.innerHTML = '<p class="notice">אין שחקנים מעל סף הדקות (' + escapeHtml(current.spec.minMinutes) + ' דקות). הורידו את סף הדקות במעבדה כדי לצפות בשבריריות.</p>';
+      return;
+    }
+    const selectedId = current.selected && current.selected.id;
+    const notes = [];
+    (current.fragility || []).forEach(function (variant) {
+      const hit = variant.swings.find(function (row) { return row.id === selectedId; });
+      if (hit) notes.push(variant.label + ': #' + hit.from + ' → #' + hit.to);
+    });
+    selectedSwing.textContent = current.selected
+      ? (current.selected.name + (notes.length ? ' — ' + notes.join(' · ') : ' — השחקן לא זז בטופ־5 של אף דחיפה +10.'))
+      : 'בחרו שחקן בטבלה כדי לעקוב אחריו כאן.';
+    fragilityRoot.innerHTML = (current.fragility || []).map(function (variant) {
+      const currentVal = Number(current.spec[variant.key] || 0);
+      const isMax = currentVal >= 100;
+      const btnTitle = isMax
+        ? escapeHtml(variant.label) + ' כבר בערך מקסימלי (100)'
+        : 'בחנו ' + escapeHtml(variant.label) + ' במעבדה (העלו את המשקל ב-10)';
+      const btnAria = isMax
+        ? 'בחנו ' + escapeHtml(variant.label) + ' במעבדה (כבר בערך מקסימלי 100)'
+        : 'בחנו ' + escapeHtml(variant.label) + ' במעבדה (העלאה ב-10 ל-' + Math.min(100, currentVal + 10) + ')';
+      const testBtn = '<div class="actions"><button type="button" class="secondary" data-bump="' +
+        escapeHtml(variant.key) + '"' +
+        (isMax ? ' disabled' : '') +
+        ' aria-label="' + btnAria + '"' +
+        ' title="' + btnTitle + '">' +
+        'בחנו ' + escapeHtml(variant.label) + ' במעבדה' +
+        '</button></div>';
+      const items = variant.swings.length
+        ? '<ol>' + variant.swings.map(function (row) {
+          const isSelected = row.id === selectedId;
+          const mark = isSelected ? ' <span class="badge">הנבחר</span>' : '';
+          return '<li>' +
+            '<button type="button" class="secondary" data-player-id="' + escapeHtml(row.id) + '"' +
+            ' title="בחרו את ' + escapeHtml(row.name) + ' בטבלה"' +
+            (isSelected ? ' aria-current="true"' : '') + '>' +
+            escapeHtml(row.name) + '</button> ' +
+            '(' + escapeHtml(row.team || '') + '): #' +
+            escapeHtml(row.from) + ' → #' + escapeHtml(row.to) + ' (' +
+            (row.deltaRank > 0 ? '+' : '') + escapeHtml(row.deltaRank) + ')' + mark + '</li>';
+        }).join('') + '</ol>'
+        : '<p class="muted">אין תזוזת דירוג ב־+10 הזה — נסו סף דקות אחר.</p>';
+      return '<article class="lesson-step"><h3>' + escapeHtml(variant.label) + '</h3>' + items + testBtn + '</article>';
+    }).join('');
+  }
+
+  function syncLabControls(spec) {
+    const resetBtn = document.getElementById('resetMetric');
+    if (!resetBtn) return;
+    const isDefault = Number(spec.grit) === ScoutAIDemo.DEFAULT_METRIC.grit &&
+      Number(spec.involvement) === ScoutAIDemo.DEFAULT_METRIC.involvement &&
+      Number(spec.clutch) === ScoutAIDemo.DEFAULT_METRIC.clutch &&
+      Number(spec.minMinutes) === ScoutAIDemo.DEFAULT_METRIC.minMinutes &&
+      !spec.normalizePosition;
+    resetBtn.disabled = isDefault;
+    resetBtn.setAttribute('title', isDefault
+      ? 'המדד כבר מוגדר כברירת המחדל (40/30/30, 270 דקות)'
+      : 'אפסו את המשקלות והסף לברירת המחדל (40/30/30, 270 דקות)');
+  }
+
+  function syncByodControls() {
+    const fileInput = document.getElementById('userData');
+    const attestCheck = document.getElementById('userAttest');
+    const loadBtn = document.getElementById('loadUserData');
+    if (!loadBtn || !fileInput || !attestCheck) return;
+    const hasFile = Boolean(fileInput.files && fileInput.files.length > 0);
+    const isAttested = Boolean(attestCheck.checked);
+    loadBtn.disabled = !hasFile || !isAttested;
+    if (!hasFile) {
+      loadBtn.setAttribute('title', 'בחרו קובץ JSON או CSV מקומי להרצה');
+    } else if (!isAttested) {
+      loadBtn.setAttribute('title', 'סמנו אישור רישיון לפני הרצת הקובץ');
+    } else {
+      loadBtn.setAttribute('title', 'הריצו את המדד על ' + fileInput.files[0].name);
+    }
+  }
+
+  function renderByod(current) {
+    const restoreBtn = document.getElementById('restoreOpenData');
+    if (restoreBtn) {
+      const isOpenData = !current || current.provenance === 'STATSBOMB_OPEN_DATA';
+      restoreBtn.disabled = isOpenData;
+      restoreBtn.setAttribute('title', isOpenData
+        ? 'אתם כבר צופים בדמו מונדיאל 2018 (StatsBomb Open Data)'
+        : 'חזרו לתצוגת דמו מונדיאל 2018');
+    }
+    syncByodControls();
+  }
+
+  function renderAll(current) {
+    syncSlider('wGrit', current.spec.grit, 'Grit, ' + Math.round(current.spec.grit) + ' אחוז');
+    syncSlider('wInv', current.spec.involvement, 'Involvement, ' + Math.round(current.spec.involvement) + ' אחוז');
+    syncSlider('wClutch', current.spec.clutch, 'Clutch, ' + Math.round(current.spec.clutch) + ' אחוז');
+    syncSlider('minMinutes', current.spec.minMinutes, 'סף דקות, ' + Math.round(current.spec.minMinutes));
+    syncLabControls(current.spec);
+    if (current.selected) tableRoot.dataset.selected = current.selected.id;
+    renderTable(current);
+    renderLesson(current);
+    renderExercise(current);
+    renderRadar(current);
+    renderExplorer(current);
+    renderValidation(current);
+    renderFragility(current);
+    renderExport(current);
+    renderGlossary(current);
+    renderCurriculum(current);
+    updateByodButtons();
+    renderByod(current);
+    persistHash(current.spec);
+  }
+
+  function recompute() {
+    if (!store) return;
+    view = store.derive(readSpecFromControls(), ScoutAIDemo.DEFAULT_METRIC);
+    renderAll(view);
+  }
+
+  // lab.html#explorer, or lab.html?s=explorer#g=40&… when the link also carries a metric.
+  const entrySection = new URLSearchParams(location.search).get('s') || location.hash.slice(1);
+  ScoutAIDemo.loadLabSources(fetch).then(function (lab) {
+    store = lab.store;
+    writeSpecToControls(ScoutAIDemo.parseMetricHash(location.hash));
+    recompute();
+    // The metric state replaces the hash, so the section a link asked for is kept from the first address.
+    const banner = document.querySelector('.banner');
+    if (getComputedStyle(banner).position === 'sticky') {
+      document.documentElement.style.scrollPaddingTop = banner.offsetHeight + 12 + 'px';
+    }
+    const target = entrySection && document.getElementById(entrySection);
+    if (target && target.matches('section.card')) target.scrollIntoView({ block: 'start' });
+  }).catch(function (err) {
+    tableStatus.textContent = 'STATSBOMB_OPEN_DATA: טעינת הקובץ המקומי נכשלה. פתחו את הדף דרך GitHub Pages או שרת סטטי מקומי.';
+    tableRoot.innerHTML = '<p class="notice">' + escapeHtml(err && err.message ? err.message : err) + '</p>';
+  });
+
+  ['wGrit', 'wInv', 'wClutch', 'minMinutes'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', recompute);
+  });
+  document.getElementById('normPos').addEventListener('change', recompute);
+  document.getElementById('resetMetric').addEventListener('click', function () {
+    const currentSpec = readSpecFromControls();
+    writeSpecToControls(Object.assign({}, currentSpec, {
+      grit: ScoutAIDemo.DEFAULT_METRIC.grit,
+      involvement: ScoutAIDemo.DEFAULT_METRIC.involvement,
+      clutch: ScoutAIDemo.DEFAULT_METRIC.clutch,
+      minMinutes: ScoutAIDemo.DEFAULT_METRIC.minMinutes,
+      normalizePosition: ScoutAIDemo.DEFAULT_METRIC.normalizePosition
+    }));
+    recompute();
+    document.getElementById('hashStatus').textContent = 'המדד אופס בהצלחה לברירת המחדל (40/30/30, 270 דקות).';
+  });
+  document.getElementById('posFilter').addEventListener('change', recompute);
+  compareSelect.addEventListener('change', recompute);
+  document.getElementById('clearCompare').addEventListener('click', function () {
+    const prevB = view && view.radar && view.radar.b ? view.radar.b.name : '';
+    compareSelect.value = '';
+    if (view && view.spec) view.spec.compareId = '';
+    recompute();
+    const radarStatus = document.getElementById('radarStatus');
+    if (radarStatus && prevB) {
+      radarStatus.textContent = 'השוואת ' + prevB + ' בוטלה. ' + (radarStatus.textContent || '');
+    }
+    if (compareSelect && !compareSelect.disabled && compareSelect.focus) {
+      compareSelect.focus();
+    }
+  });
+  document.getElementById('outcomeSelect').addEventListener('change', recompute);
+  document.getElementById('splitSelect').addEventListener('change', recompute);
+  document.getElementById('filterUsedFields').addEventListener('change', function () {
+    if (view) renderExplorer(view);
+  });
+  document.getElementById('downloadExplorerCsv').addEventListener('click', function () {
+    const csvStatus = document.getElementById('explorerCsvStatus');
+    if (!view || !view.explorer || !view.explorer.player) {
+      csvStatus.textContent = 'בחרו שחקן בטבלה כדי לייצא את חוקר הספירות ב-CSV.';
+      return;
+    }
+    const filterUsed = document.getElementById('filterUsedFields');
+    const onlyUsed = !!(filterUsed && filterUsed.checked);
+    const csv = ScoutAIDemo.createExplorerCsv(view.explorer, { onlyUsed: onlyUsed });
+    // BOM so Excel opens the Hebrew labels as UTF-8.
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'scoutai-' + (view.explorer.player.id || 'player') + '-explorer' + (onlyUsed ? '-score-fields' : '') + '.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+    const fieldCount = csv.trim().split('\n').length - 1;
+    csvStatus.textContent = fieldCount + ' שדות של ' + view.explorer.player.name + ' ירדו כ-CSV למחשב המקומי. ' +
+      ((view.explorer.provenance || 'STATSBOMB_OPEN_DATA') === 'STATSBOMB_OPEN_DATA'
+        ? 'Open Data — לא למסחר.'
+        : 'האחריות לרישיון הנתונים היא עליכם.');
+  });
+  document.getElementById('resetValidation').addEventListener('click', function () {
+    const outcomeSelect = document.getElementById('outcomeSelect');
+    const splitSelect = document.getElementById('splitSelect');
+    if (outcomeSelect) outcomeSelect.value = 'assists';
+    if (splitSelect) splitSelect.value = 'groups';
+    recompute();
+    const status = document.getElementById('validateStatus');
+    if (status) {
+      status.textContent = 'הגדרות האימות אופסו לברירת המחדל (בישולים, בתים A–D מול E–H). ' + (status.textContent || '');
+    }
+  });
+  const playerSearch = document.getElementById('playerSearch');
+  const clearSearch = document.getElementById('clearSearch');
+  if (playerSearch) {
+    playerSearch.addEventListener('input', function () {
+      if (view) renderTable(view);
+    });
+    playerSearch.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        playerSearch.value = '';
+        if (view) renderTable(view);
+      }
+    });
+  }
+  if (clearSearch) {
+    clearSearch.addEventListener('click', function () {
+      const posFilter = document.getElementById('posFilter');
+      if (posFilter) posFilter.value = '';
+      if (playerSearch) {
+        playerSearch.value = '';
+        playerSearch.focus();
+      }
+      if (view) renderTable(view);
+    });
+  }
+  document.getElementById('applyHint').addEventListener('click', function () {
+    const hint = ScoutAIDemo.DEFENDER_EXERCISE.hint;
+    writeSpecToControls(Object.assign({}, readSpecFromControls(), hint));
+    recompute();
+    const summary = document.getElementById('exerciseSummary');
+    if (summary) {
+      summary.textContent = 'נקודת ההתחלה הוחלה (70/20/10 + נרמול עמדה). ' + (summary.textContent || '');
+    }
+  });
+  document.getElementById('resetExercise').addEventListener('click', function () {
+    const currentSpec = readSpecFromControls();
+    writeSpecToControls(Object.assign({}, currentSpec, {
+      grit: ScoutAIDemo.DEFAULT_METRIC.grit,
+      involvement: ScoutAIDemo.DEFAULT_METRIC.involvement,
+      clutch: ScoutAIDemo.DEFAULT_METRIC.clutch,
+      normalizePosition: false
+    }));
+    recompute();
+    const summary = document.getElementById('exerciseSummary');
+    if (summary) {
+      summary.textContent = 'התרגיל אופס למדד ברירת המחדל (40/30/30). ' + (summary.textContent || '');
+    }
+  });
+  document.getElementById('copyMethod').addEventListener('click', function () {
+    const text = document.getElementById('methodText').textContent;
+    const status = document.getElementById('exportStatus');
+    if (!view || !view.exportBundle || !text) {
+      status.textContent = 'אין פסקת מתודולוגיה זמינה להעתקה.';
+      return;
+    }
+    const done = function () { status.textContent = 'פסקת המתודולוגיה הועתקה. לא נשלח דבר.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        status.textContent = 'העתיקו ידנית את הפסקה מהתיבה.';
+      });
+    } else {
+      status.textContent = 'העתיקו ידנית את הפסקה מהתיבה.';
+    }
+  });
+  document.getElementById('copyJson').addEventListener('click', function () {
+    const text = document.getElementById('exportJson').textContent;
+    const status = document.getElementById('exportStatus');
+    if (!view || !view.exportBundle || !text) {
+      status.textContent = 'אין חבילת ייצוא ב-JSON זמינה להעתקה.';
+      return;
+    }
+    const done = function () { status.textContent = 'חבילת ה-JSON הועתקה ללוח. לא נשלח דבר.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        status.textContent = 'העתיקו ידנית את ה-JSON מהתיבה למטה.';
+      });
+    } else {
+      status.textContent = 'העתיקו ידנית את ה-JSON מהתיבה למטה.';
+    }
+  });
+  document.getElementById('downloadJson').addEventListener('click', function () {
+    if (!view || !view.exportBundle) {
+      document.getElementById('exportStatus').textContent = 'אין חבילת ייצוא זמינה להורדה.';
+      return;
+    }
+    const blob = new Blob([JSON.stringify(view.exportBundle, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'scoutai-metric.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    const tag = (view.provenance || 'STATSBOMB_OPEN_DATA');
+    document.getElementById('exportStatus').textContent = tag === 'STATSBOMB_OPEN_DATA'
+      ? 'הקובץ ירד למחשב המקומי. Open Data — לא למסחר.'
+      : 'הקובץ ירד למחשב המקומי. האחריות לרישיון הנתונים היא עליכם.';
+  });
+  document.getElementById('downloadCsv').addEventListener('click', function () {
+    if (!view || !view.selected) {
+      document.getElementById('exportStatus').textContent = 'בחרו שחקן בטבלה כדי לייצא ספר ספירות ב-CSV.';
+      return;
+    }
+    const csv = ScoutAIDemo.createCsvReportWithProvenance(view.selected, {
+      provenance: view.provenance,
+      source: view.source
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'scoutai-' + (view.selected.id || 'player') + '-provenance.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+    const tag = (view.provenance || 'STATSBOMB_OPEN_DATA');
+    document.getElementById('exportStatus').textContent = tag === 'STATSBOMB_OPEN_DATA'
+      ? 'ספר הספירות (CSV) של ' + view.selected.name + ' ירד למחשב המקומי. Open Data — לא למסחר.'
+      : 'ספר הספירות (CSV) של ' + view.selected.name + ' ירד למחשב המקומי. האחריות לרישיון הנתונים היא עליכם.';
+  });
+  tableRoot.addEventListener('click', function (event) {
+    const row = event.target.closest('tr[data-id]');
+    if (!row) return;
+    tableRoot.dataset.selected = row.getAttribute('data-id') || '';
+    recompute();
+  });
+  tableRoot.addEventListener('keydown', function (event) {
+    const row = event.target.closest('tr[data-id]');
+    if (!row) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      tableRoot.dataset.selected = row.getAttribute('data-id') || '';
+      recompute();
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const rows = Array.prototype.slice.call(tableRoot.querySelectorAll('tr[data-id]'));
+    const index = rows.indexOf(row);
+    const next = event.key === 'ArrowDown' ? rows[index + 1] : rows[index - 1];
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+  });
+  // The step bars are rebuilt on every move, which drops keyboard focus. Put it back on the same
+  // button, or on the current step when that button is now disabled.
+  function refocusNav(nav, attr, token) {
+    const again = nav.querySelector('button[' + attr + '="' + token + '"]:not([disabled])') ||
+      nav.querySelector('[aria-current="step"]');
+    if (again) again.focus({ preventScroll: true });
+  }
+  lessonNav.addEventListener('click', function (event) {
+    const button = event.target.closest('button[data-step]');
+    if (!button || button.disabled || !view) return;
+    const token = button.getAttribute('data-step');
+    if (token === 'next') lessonIndex = Math.min((view.lesson || []).length - 1, lessonIndex + 1);
+    else if (token === 'prev') lessonIndex = Math.max(0, lessonIndex - 1);
+    else lessonIndex = Number(token) || 0;
+    renderLesson(view);
+    refocusNav(lessonNav, 'data-step', token);
+  });
+  document.getElementById('courseNav').addEventListener('click', function (event) {
+    const button = event.target.closest('button[data-course]');
+    if (!button || button.disabled || !view) return;
+    const token = button.getAttribute('data-course');
+    const max = (ScoutAIDemo.CURRICULUM_LESSONS || []).length - 1;
+    let next = view.spec.curriculumIndex || 0;
+    if (token === 'next') next = Math.min(max, next + 1);
+    else if (token === 'prev') next = Math.max(0, next - 1);
+    else next = Number(token) || 0;
+    document.getElementById('course').dataset.step = String(next);
+    recompute();
+    refocusNav(document.getElementById('courseNav'), 'data-course', token);
+    const lesson = ScoutAIDemo.CURRICULUM_LESSONS[next];
+    const target = lesson && document.getElementById(lesson.section);
+    if (target && target.scrollIntoView) target.scrollIntoView({ block: 'start' });
+  });
+  document.getElementById('courseRoot').addEventListener('change', function (event) {
+    if (!event.target.closest('select')) return;
+    readQuizAnswers();
+    if (view) renderCurriculum(view);
+  });
+  document.getElementById('resetQuiz').addEventListener('click', function () {
+    resetQuizAnswers();
+    if (view) renderCurriculum(view);
+    // renderCurriculum just reset the status to the idle text; say what actually happened.
+    syncQuizStatus(true);
+    // The button disables itself once there is nothing left to clear, so hand focus to the
+    // first question of the visible lesson instead of dropping it on <body>.
+    const firstSelect = document.getElementById('courseRoot').querySelector('select');
+    if (firstSelect && firstSelect.focus) firstSelect.focus();
+  });
+  document.getElementById('courseRoot').addEventListener('click', function (event) {
+    if (!event.target.closest('#courseHint') || !view) return;
+    const lesson = ScoutAIDemo.CURRICULUM_LESSONS[view.spec.curriculumIndex || 0];
+    if (!lesson || !lesson.hint) return;
+    writeSpecToControls(Object.assign({}, readSpecFromControls(), lesson.hint));
+    recompute();
+    const progress = document.getElementById('courseProgress');
+    if (progress) {
+      progress.textContent = 'הוחלה נקודת התחלה לשיעור ' + ((view.spec.curriculumIndex || 0) + 1) + '. ' + (progress.textContent || '');
+    }
+    const firstSelect = document.getElementById('courseRoot').querySelector('select');
+    if (firstSelect && firstSelect.focus) firstSelect.focus();
+  });
+  fragilityRoot.addEventListener('click', function (event) {
+    const bumpBtn = event.target.closest('button[data-bump]');
+    if (bumpBtn) {
+      const key = bumpBtn.getAttribute('data-bump');
+      const inputMap = { grit: 'wGrit', involvement: 'wInv', clutch: 'wClutch' };
+      const labelMap = { grit: 'Grit', involvement: 'Involvement', clutch: 'Clutch' };
+      const inputId = inputMap[key];
+      const slider = inputId && document.getElementById(inputId);
+      if (slider) {
+        const nextVal = Math.min(100, Math.round(Number(slider.value || 0) + 10));
+        slider.value = nextVal;
+        recompute();
+        if (selectedSwing) {
+          selectedSwing.textContent = 'משקל ' + (labelMap[key] || key) + ' הועלה ב-10 (' + nextVal + '). ' + (selectedSwing.textContent || '');
+        }
+        const nextBtn = fragilityRoot.querySelector('button[data-bump="' + key + '"]');
+        if (nextBtn && !nextBtn.disabled && nextBtn.focus) {
+          nextBtn.focus();
+        } else {
+          const resetBtn = document.getElementById('resetFragility');
+          if (resetBtn && resetBtn.focus) resetBtn.focus();
+        }
+      }
+      return;
+    }
+    const playerBtn = event.target.closest('button[data-player-id]');
+    if (playerBtn) {
+      const pid = playerBtn.getAttribute('data-player-id');
+      if (pid) {
+        tableRoot.dataset.selected = pid;
+        recompute();
+        const row = tableRoot.querySelector('tr[data-id="' + pid + '"]');
+        if (row && row.focus) row.focus();
+      }
+    }
+  });
+  document.getElementById('resetFragility').addEventListener('click', function () {
+    const currentSpec = readSpecFromControls();
+    writeSpecToControls(Object.assign({}, currentSpec, {
+      grit: ScoutAIDemo.DEFAULT_METRIC.grit,
+      involvement: ScoutAIDemo.DEFAULT_METRIC.involvement,
+      clutch: ScoutAIDemo.DEFAULT_METRIC.clutch
+    }));
+    recompute();
+    if (selectedSwing) {
+      selectedSwing.textContent = 'משקלות המדד אופסו לברירת המחדל (40/30/30). ' + (selectedSwing.textContent || '');
+    }
+    const firstBump = fragilityRoot.querySelector('button[data-bump]');
+    if (firstBump && firstBump.focus) firstBump.focus();
+  });
+  const filterGlossAll = document.getElementById('filterGlossAll');
+  const filterGlossUsed = document.getElementById('filterGlossUsed');
+  const filterGlossUnused = document.getElementById('filterGlossUnused');
+  if (filterGlossAll) {
+    filterGlossAll.addEventListener('click', function () {
+      glossaryFilter = 'all';
+      if (view) renderGlossary(view);
+    });
+  }
+  if (filterGlossUsed) {
+    filterGlossUsed.addEventListener('click', function () {
+      glossaryFilter = 'used';
+      if (view) renderGlossary(view);
+    });
+  }
+  if (filterGlossUnused) {
+    filterGlossUnused.addEventListener('click', function () {
+      glossaryFilter = 'unused';
+      if (view) renderGlossary(view);
+    });
+  }
+  document.getElementById('glossaryRoot').addEventListener('click', function (event) {
+    const button = event.target.closest('button[data-field]');
+    if (!button) return;
+    const field = button.getAttribute('data-field');
+    const explorerSection = document.getElementById('explorer');
+    const explorerStatus = document.getElementById('explorerStatus');
+    const explorerTable = document.getElementById('explorerTable');
+    if (explorerTable) {
+      Array.prototype.slice.call(explorerTable.querySelectorAll('tr.hl')).forEach(function (r) {
+        r.classList.remove('hl');
+      });
+    }
+    const row = document.getElementById('field-' + field);
+    if (row && row.scrollIntoView) {
+      row.classList.add('hl');
+      row.setAttribute('tabindex', '-1');
+      row.scrollIntoView({ block: 'center' });
+      row.focus();
+      if (explorerStatus && view && view.selected) {
+        explorerStatus.textContent = 'שדה ' + field + ' מודגש ביומן הספירות של ' + view.selected.name + '.';
+      }
+    } else {
+      if (explorerStatus) {
+        explorerStatus.textContent = 'בחרו שחקן בטבלה כדי לאתר את השדה ' + field + ' ביומן הספירות.';
+      }
+      if (explorerSection && explorerSection.scrollIntoView) {
+        explorerSection.scrollIntoView({ block: 'start' });
+      }
+    }
+  });
+  // From the pitch, the link back is a step back, so the weights chosen there are still set.
+  document.querySelector('.home-bar .back').addEventListener('click', (event) => {
+    const home = new URL('./', location.href).href;
+    const from = document.referrer.split('#')[0];
+    if (history.length < 2 || (from !== home && from !== home + 'index.html')) return;
+    event.preventDefault();
+    history.back();
+  });
+  window.addEventListener('hashchange', function () {
+    // A link to a section of this page carries no metric: keep the one on the screen, and its address.
+    if (location.hash.indexOf('=') === -1) {
+      writeHash();
+      return;
+    }
+    writeSpecToControls(ScoutAIDemo.parseMetricHash(location.hash));
+    recompute();
+  });
+  document.getElementById('copyHash').addEventListener('click', function () {
+    writeHash();
+    const text = location.href;
+    const done = function () { hashStatus.textContent = 'הקישור למדד הועתק (hash מקומי, בלי שרת).'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        hashStatus.textContent = 'העתיקו ידנית את הכתובת מהדפדפן — המדד יושב אחרי #.';
+      });
+    } else {
+      hashStatus.textContent = 'העתיקו ידנית את הכתובת מהדפדפן — המדד יושב אחרי #.';
+    }
+  });
+
+  function updateByodButtons() {
+    const input = document.getElementById('userData');
+    const file = input && input.files && input.files[0];
+    const clearBtn = document.getElementById('clearUserData');
+    if (clearBtn) {
+      clearBtn.disabled = !file;
+      clearBtn.setAttribute('title', file ? 'נקו את ' + file.name + ' ואפסו את הבחירה' : 'לא נבחר קובץ לניקוי');
+    }
+    if (view) renderByod(view);
+    else syncByodControls();
+  }
+
+  function applyParsedDataset(parsed, statusText) {
+    const byodStatus = document.getElementById('byodStatus');
+    if (!parsed.ok) {
+      byodStatus.textContent = (parsed.errors || []).concat(parsed.warnings || []).join(' ');
+      updateByodButtons();
+      return;
+    }
+    store = ScoutAIDemo.createStore({ players: parsed.players }, {
+      provenance: parsed.provenance,
+      source: parsed.source,
+      fileName: parsed.source && parsed.source.dataset
+    });
+    tableRoot.dataset.selected = '';
+    const searchInput = document.getElementById('playerSearch');
+    if (searchInput) searchInput.value = '';
+    const posFilter = document.getElementById('posFilter');
+    if (posFilter) posFilter.value = '';
+    if (parsed.provenance !== 'STATSBOMB_OPEN_DATA') {
+      document.getElementById('splitSelect').value = 'hash';
+    }
+    recompute();
+    const notes = (parsed.errors || []).concat(parsed.warnings || []);
+    byodStatus.textContent = (statusText ||
+      (parsed.provenance + ': ' + parsed.players.length + ' שחקנים. הקובץ נשאר במחשב.')) +
+      (notes.length ? ' ' + notes.join(' ') : '');
+    updateByodButtons();
+  }
+
+  document.getElementById('userData').addEventListener('change', function () {
+    const file = this.files && this.files[0];
+    const status = document.getElementById('byodStatus');
+    if (file) {
+      status.textContent = 'נבחר הקובץ ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB). סמנו אישור רישיון ולחצו על "הריצו על הקובץ שלי".';
+    } else {
+      status.textContent = 'USER_LICENSED_DATA: לא נבחר קובץ.';
+    }
+    updateByodButtons();
+  });
+
+  document.getElementById('userAttest').addEventListener('change', function () {
+    updateByodButtons();
+  });
+
+  document.getElementById('clearUserData').addEventListener('click', function () {
+    const input = document.getElementById('userData');
+    if (input) input.value = '';
+    const attest = document.getElementById('userAttest');
+    if (attest) attest.checked = false;
+    const status = document.getElementById('byodStatus');
+    if (status) status.textContent = 'USER_LICENSED_DATA: בחירת הקובץ נוקתה.';
+    updateByodButtons();
+    if (input && input.focus) input.focus();
+  });
+
+  document.getElementById('loadUserData').addEventListener('click', function () {
+    const input = document.getElementById('userData');
+    const file = input.files && input.files[0];
+    const attested = document.getElementById('userAttest').checked;
+    const byodStatus = document.getElementById('byodStatus');
+    if (!file) {
+      byodStatus.textContent = 'USER_LICENSED_DATA: לא נבחר קובץ.';
+      updateByodButtons();
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function () {
+      const decoded = ScoutAIDemo.decodeUserFile(new Uint8Array(reader.result));
+      const parsed = ScoutAIDemo.parseUserDataset(decoded.text, {
+        attested: attested,
+        fileName: file.name,
+        minMinutes: readSpecFromControls().minMinutes
+      });
+      parsed.warnings = decoded.warnings.concat(parsed.warnings || []);
+      applyParsedDataset(parsed);
+    };
+    reader.onerror = function () {
+      byodStatus.textContent = 'קריאת הקובץ המקומי נכשלה. דבר לא נשלח.';
+      updateByodButtons();
+    };
+    reader.readAsArrayBuffer(file);
+  });
+  document.getElementById('userData').addEventListener('change', syncByodControls);
+  document.getElementById('userAttest').addEventListener('change', syncByodControls);
+
+  document.getElementById('loadSynthetic').addEventListener('click', function () {
+    const byodStatus = document.getElementById('byodStatus');
+    fetch('data/user-dataset.example.json').then(function (response) {
+      if (!response.ok) throw new Error('failed to load example');
+      return response.text();
+    }).then(function (text) {
+      const parsed = ScoutAIDemo.parseUserDataset(text, { synthetic: true, attested: true, fileName: 'user-dataset.example.json', minMinutes: readSpecFromControls().minMinutes });
+      applyParsedDataset(parsed, 'SYNTHETIC_EXAMPLE: דוגמה סינתטית, לא נתוני משחק. ' + parsed.players.length + ' שחקנים.');
+    }).catch(function (err) {
+      byodStatus.textContent = 'טעינת הדוגמה המקומית נכשלה. פתחו דרך שרת סטטי. ' + (err && err.message ? err.message : '');
+    });
+  });
+
+  document.getElementById('restoreOpenData').addEventListener('click', function () {
+    const byodStatus = document.getElementById('byodStatus');
+    ScoutAIDemo.loadLabSources(fetch).then(function (lab) {
+      store = lab.store;
+      tableRoot.dataset.selected = '';
+      const filterUsed = document.getElementById('filterUsedFields');
+      if (filterUsed) filterUsed.checked = false;
+      const searchInput = document.getElementById('playerSearch');
+      if (searchInput) searchInput.value = '';
+      const posFilter = document.getElementById('posFilter');
+      if (posFilter) posFilter.value = '';
+      document.getElementById('splitSelect').value = 'groups';
+      recompute();
+      byodStatus.textContent = 'STATSBOMB_OPEN_DATA: חזרתם לדמו מונדיאל 2018. לימוד בלבד, לא למסחר.';
+      updateByodButtons();
+    }).catch(function (err) {
+      byodStatus.textContent = 'STATSBOMB_OPEN_DATA: טעינה מחדש נכשלה. ' + (err && err.message ? err.message : err);
+      updateByodButtons();
+    });
+  });
+</script>
+</body>
+</html>

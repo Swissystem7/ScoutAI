@@ -343,7 +343,8 @@
   }
 
   const LAB_PATHS = Object.freeze({
-    events: 'data/wc2018_event_aggregates.json'
+    events: 'data/wc2018_event_aggregates.json',
+    insights: 'data/tactical_insights.json'
   });
 
   function eventPlayers(dataset) {
@@ -628,7 +629,7 @@
       if (selected) metric.selectedId = selected.id;
       const compared = findPrepared(rows, players, metric.compareId);
       const fragility = fragilityFromPrepared(players, metric, 10);
-      const layer = { provenance: provenance, source: source };
+      const layer = { provenance: provenance, source: source, insights: opts.insights || null };
       const explorer = buildEventExplorer(selected, layer);
       const validation = validateMetric(players, metric, {
         outcomeId: metric.outcomeId,
@@ -684,9 +685,15 @@
   function loadLabSources(fetchImpl) {
     const load = fetchImpl || (typeof fetch === 'function' ? fetch : null);
     if (!load) return Promise.reject(new Error('fetch is not available'));
-    return readJson(load, LAB_PATHS.events).then(function (events) {
+    // The tactical summary is optional: a missing or invalid file only drops lesson step 6.
+    const insights = readJson(load, LAB_PATHS.insights).then(normalizeInsightsContent, function () { return null; });
+    return Promise.all([readJson(load, LAB_PATHS.events), insights]).then(function (loaded) {
       return {
-        store: createStore(events, { provenance: OPEN_DATA_PROVENANCE, source: OPEN_DATA_SOURCE })
+        store: createStore(loaded[0], {
+          provenance: OPEN_DATA_PROVENANCE,
+          source: OPEN_DATA_SOURCE,
+          insights: loaded[1]
+        })
       };
     });
   }
@@ -1260,7 +1267,129 @@
           ' דקות נשארים. הדירוג הנוכחי: #' + row.rank +
           (row.deltaRank == null ? '.' : ' (Δדירוג ' + (row.deltaRank > 0 ? '+' : '') + row.deltaRank + ' מול בסיס 40/30/30).')
       }
-    ];
+    ].concat(tacticalSummaryStep(row, meta && meta.insights));
+  }
+
+  // Tactical summary (lesson step 6). The rules and templates are data in
+  // data/tactical_insights.json: each condition is a closed field name, one of
+  // five comparison operators and a number, so nothing in the file runs as code.
+  const INSIGHT_FIELDS = Object.freeze([
+    'components.grit', 'components.involvement', 'components.clutch', 'score', 'rank', 'deltaRank', 'minutes',
+    'components.raw.pressures90', 'components.raw.tacklesInt90', 'components.raw.defensive90',
+    'components.raw.progressive90', 'components.raw.keyPasses90', 'components.raw.passes90',
+    'components.raw.xg90', 'components.raw.boxTouches90', 'components.raw.shotsOnTarget90'
+  ]);
+  const INSIGHT_OPS = Object.freeze(['>=', '<=', '>', '<', '==']);
+  const INSIGHT_GROUPS = Object.freeze(['GK', 'DF', 'MF', 'FW']);
+  const INSIGHT_PLACEHOLDERS = Object.freeze([
+    'name', 'team', 'position', 'minutes', 'score', 'rank', 'grit', 'involvement', 'clutch', 'insights'
+  ]);
+  const MAX_INSIGHTS = 3;
+
+  function isPlainObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function nonEmptyText(value) {
+    return typeof value === 'string' && value.trim() !== '';
+  }
+
+  function validAppliesTo(value) {
+    return value === undefined ||
+      (Array.isArray(value) && value.length > 0 && value.every(function (g) { return INSIGHT_GROUPS.indexOf(g) !== -1; }));
+  }
+
+  function validCondition(cond) {
+    return isPlainObject(cond) &&
+      INSIGHT_FIELDS.indexOf(cond.field) !== -1 &&
+      INSIGHT_OPS.indexOf(cond.op) !== -1 &&
+      typeof cond.value === 'number' && Number.isFinite(cond.value);
+  }
+
+  function validTemplateBody(body) {
+    if (!nonEmptyText(body) || /[<>]/.test(body)) return false;
+    const names = body.match(/\{[^{}]*\}/g) || [];
+    return names.every(function (token) { return INSIGHT_PLACEHOLDERS.indexOf(token.slice(1, -1)) !== -1; });
+  }
+
+  // Returns the content with only well-formed templates and rules, or null when
+  // nothing usable is left. Rule and template order is kept.
+  function normalizeInsightsContent(content) {
+    if (!isPlainObject(content)) return null;
+    const ids = new Set();
+    function fresh(id) {
+      if (!nonEmptyText(id) || ids.has(id)) return false;
+      ids.add(id);
+      return true;
+    }
+    const templates = (Array.isArray(content.templates) ? content.templates : []).filter(function (t) {
+      return isPlainObject(t) && nonEmptyText(t.title) && !/[<>]/.test(t.title) &&
+        validTemplateBody(t.body) && validAppliesTo(t.applies_to) && fresh('t:' + t.id);
+    });
+    const rules = (Array.isArray(content.rules) ? content.rules : []).filter(function (r) {
+      return isPlainObject(r) && nonEmptyText(r.text) && !/[<>]/.test(r.text) &&
+        Array.isArray(r.when) && r.when.length > 0 && r.when.every(validCondition) &&
+        validAppliesTo(r.applies_to) && fresh('r:' + r.id);
+    });
+    if (!templates.length || !rules.length) return null;
+    return { templates: templates, rules: rules };
+  }
+
+  function insightFieldValue(row, field) {
+    return field.split('.').reduce(function (value, key) {
+      return value == null ? undefined : value[key];
+    }, row);
+  }
+
+  function compareInsight(actual, op, expected) {
+    if (typeof actual !== 'number' || !Number.isFinite(actual)) return false;
+    if (op === '>=') return actual >= expected;
+    if (op === '<=') return actual <= expected;
+    if (op === '>') return actual > expected;
+    if (op === '<') return actual < expected;
+    return actual === expected;
+  }
+
+  function appliesToRow(item, row) {
+    return !item.applies_to || item.applies_to.indexOf(row.positionGroup) !== -1;
+  }
+
+  // Pure: { template, insights } for one scored row, or null when no template
+  // fits the row's position group or no rule holds.
+  function buildInsights(row, content) {
+    const data = content && Array.isArray(content.rules) && Array.isArray(content.templates)
+      ? content
+      : normalizeInsightsContent(content);
+    if (!data || !row || !row.components) return null;
+    const template = data.templates.find(function (t) { return appliesToRow(t, row); });
+    if (!template) return null;
+    const insights = data.rules.filter(function (rule) {
+      return appliesToRow(rule, row) && rule.when.every(function (cond) {
+        return compareInsight(insightFieldValue(row, cond.field), cond.op, cond.value);
+      });
+    }).slice(0, MAX_INSIGHTS).map(function (rule) { return { id: rule.id, text: rule.text }; });
+    if (!insights.length) return null;
+    const values = {
+      name: row.name, team: row.team || '', position: row.position || 'בלי עמדה', minutes: row.minutes,
+      score: row.score, rank: row.rank, grit: row.components.grit, involvement: row.components.involvement,
+      clutch: row.components.clutch,
+      insights: insights.map(function (i) { return i.text; }).join(' ')
+    };
+    const body = template.body.replace(/\{([a-z]+)\}/g, function (whole, name) {
+      return values[name] == null ? '' : String(values[name]);
+    });
+    return { template: { id: template.id, title: template.title }, insights: insights, body: body };
+  }
+
+  function tacticalSummaryStep(row, content) {
+    const summary = buildInsights(row, content);
+    if (!summary) return [];
+    return [{
+      title: '6. סיכום טקטי: ' + summary.template.title,
+      body: /הערכה מקצועית/.test(summary.body)
+        ? summary.body
+        : summary.body + ' זה תיאור של מה שהמספרים מראים בשיעור, לא הערכה מקצועית של השחקן.'
+    }];
   }
 
   const EVENT_COLUMNS = Object.freeze([
@@ -1379,7 +1508,6 @@
 
   function glossaryForPlayer(player) {
     const counts = player && player.counts || {};
-    const raw = player && player.components && player.components.raw || {};
     return EVENT_GLOSSARY.map(function (item) {
       let selectedTotal = null;
       if (item.field === 'totalMinutesProxy') selectedTotal = player ? player.minutes : null;
@@ -1387,7 +1515,12 @@
       return Object.assign({}, item, {
         selectedName: player ? player.name : null,
         selectedTotal: selectedTotal,
-        selectedPer90: item.recipeKey && raw[item.recipeKey] != null ? raw[item.recipeKey] : null
+        // The term's own per-90 (its per90Field, the same source the event
+        // explorer shows as "in file"). The score recipeKey must NOT be used
+        // here: paired terms share one combined recipe value (e.g. Tackle and
+        // Interception both feed tacklesInt90), so an Interception count of 0
+        // was displayed next to the combined tackles+interceptions rate.
+        selectedPer90: item.per90Field ? filePer90(player, item.per90Field) : null
       });
     });
   }
@@ -1410,33 +1543,78 @@
     return ranks;
   }
 
+  function isConstant(values) {
+    for (let i = 1; i < values.length; i += 1) {
+      if (values[i] !== values[0]) return false;
+    }
+    return true;
+  }
+
+  // Two passes around the mean: the one-pass n·Σxy − Σx·Σy form cancels
+  // catastrophically on large values (1e8 + 0.1, 1e8 + 0.2, … against 1, 2, …
+  // came out as 0 instead of 1). A constant series has no correlation to
+  // speak of and stays 0, as before.
   function pearson(xs, ys) {
+    if (!xs || !ys || xs.length !== ys.length) return null;
     const n = xs.length;
     if (n < 2) return null;
-    let sx = 0;
-    let sy = 0;
+    const x = xs.map(function (v) { return Number(v) || 0; });
+    const y = ys.map(function (v) { return Number(v) || 0; });
+    if (isConstant(x) || isConstant(y)) return 0;
+    let mx = 0;
+    let my = 0;
+    for (let i = 0; i < n; i += 1) {
+      mx += x[i];
+      my += y[i];
+    }
+    mx /= n;
+    my /= n;
     let sxx = 0;
     let syy = 0;
     let sxy = 0;
     for (let i = 0; i < n; i += 1) {
-      const x = Number(xs[i]) || 0;
-      const y = Number(ys[i]) || 0;
-      sx += x;
-      sy += y;
-      sxx += x * x;
-      syy += y * y;
-      sxy += x * y;
+      const dx = x[i] - mx;
+      const dy = y[i] - my;
+      sxx += dx * dx;
+      syy += dy * dy;
+      sxy += dx * dy;
     }
-    const num = n * sxy - sx * sy;
-    const den = Math.sqrt((n * sxx - sx * sx) * (n * syy - sy * sy));
+    const den = Math.sqrt(sxx * syy);
     if (!den) return 0;
-    return round2(num / den);
+    return round2(clamp(sxy / den, -1, 1));
   }
 
-  function spearman(xs, ys) {
-    if (!xs || !ys || xs.length !== ys.length || xs.length < 2) return null;
-    return pearson(rankValues(xs), rankValues(ys));
+  function isMissingNumber(value) {
+    if (value == null) return true;
+    if (typeof value === 'string' && value.trim() === '') return true;
+    return !Number.isFinite(Number(value));
   }
+
+  // Pairwise-complete: a pair with a missing side (null, blank, NaN) is left
+  // out instead of being ranked as a zero, which dragged a missing outcome to
+  // the bottom of the ranking and invented a correlation.
+  function spearman(xs, ys) {
+    if (!xs || !ys || xs.length !== ys.length) return null;
+    const px = [];
+    const py = [];
+    for (let i = 0; i < xs.length; i += 1) {
+      if (isMissingNumber(xs[i]) || isMissingNumber(ys[i])) continue;
+      px.push(Number(xs[i]));
+      py.push(Number(ys[i]));
+    }
+    if (px.length < 2) return null;
+    return pearson(rankValues(px), rankValues(py));
+  }
+
+  // ρ values are reported to two decimals, so gaps between them are taken in
+  // whole hundredths. In floating point 0.7 − 0.5 is 0.19999999999999996,
+  // which slipped under a 0.2 threshold and hid the overfitting warning.
+  function rhoGap(a, b) {
+    if (isMissingNumber(a) || isMissingNumber(b)) return null;
+    return (Math.round(Number(a) * 100) - Math.round(Number(b) * 100)) / 100;
+  }
+
+  const OVERFIT_DROP = 0.2;
 
   function worldCupGroup(team) {
     return WC2018_TEAM_GROUP[team] || null;
@@ -1494,9 +1672,7 @@
     });
     const trainStats = foldStats(train, outcomeId);
     const testStats = foldStats(test, outcomeId);
-    const drop = (trainStats.rho != null && testStats.rho != null)
-      ? round2(trainStats.rho - testStats.rho)
-      : null;
+    const drop = rhoGap(trainStats.rho, testStats.rho);
     return {
       outcomeId: outcomeId,
       outcomeLabel: meta.label,
@@ -1521,7 +1697,8 @@
     notes.push('זו אינה עונה חדשה.');
     if (meta.leaky) notes.push(meta.leakNote);
     if (testStats.n < 20) notes.push('מדגם המבחן קטן — אסור להכריז על תוקף.');
-    if (trainStats.rho != null && testStats.rho != null && trainStats.rho - testStats.rho >= 0.2) {
+    const drop = rhoGap(trainStats.rho, testStats.rho);
+    if (drop != null && drop >= OVERFIT_DROP) {
       notes.push('ρ באימון גבוה בהרבה מבמבחן — חשד להתאמת-יתר למדגם.');
     }
     if (testStats.rho == null) notes.push('אין מספיק שחקנים לחישוב Spearman במבחן.');
@@ -2765,6 +2942,8 @@
     parseMetricHash: parseMetricHash,
     formatFormula: formatFormula,
     buildLesson: buildLesson,
+    buildInsights: buildInsights,
+    normalizeInsightsContent: normalizeInsightsContent,
     fragilityReport: fragilityReport,
     normalizeMetricSpec: normalizeMetricSpec,
     playerKey: playerKey,
@@ -2788,6 +2967,8 @@
     assignFold: assignFold,
     spearman: spearman,
     pearson: pearson,
+    rhoGap: rhoGap,
+    OVERFIT_DROP: OVERFIT_DROP,
     outcomeValue: outcomeValue,
     buildEventExplorer: buildEventExplorer,
     glossaryForPlayer: glossaryForPlayer,
