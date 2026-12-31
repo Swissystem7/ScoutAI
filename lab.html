@@ -117,7 +117,8 @@
     .home-bar .logo{font:700 30px/1 Karantina,Rubik,"Arial Narrow",sans-serif}.home-bar .back{background:#0c2a1b;color:#fff;border-radius:12px;padding:8px 16px}
     @media(max-width:650px){.home-bar{padding:10px 12px 0}}
   </style>
-  <script defer src="vercel-analytics.js"></script>
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.va('beforeSend',function(e){try{var u=new URL(e.url);Array.from(u.searchParams.keys()).forEach(function(k){if(k.indexOf('utm_')!==0)u.searchParams.delete(k)});u.hash='';e.url=u.toString()}catch(_){}return e});</script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <a class="skip" href="#course">דלגו לשיעור המלא</a>
@@ -214,11 +215,11 @@
     <p id="exercisePrompt"></p>
     <p class="muted">בדיקה עצמית מול אותה שכבת מונדיאל 2018 — לא מבחן סקאוטינג ואין תשובה מדעית אחת.</p>
     <div class="actions">
-      <button id="applyHint" class="secondary" type="button">הציעו נקודת התחלה (70/20/10 + נרמול עמדה)</button>
-      <button id="resetExercise" class="secondary" type="button" disabled title="משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)">איפוס תרגיל לברירת מחדל (40/30/30)</button>
+      <button id="applyHint" class="secondary" type="button" aria-controls="exerciseSummary exerciseChecks" aria-label="הציעו נקודת התחלה (70/20/10 + נרמול עמדה)" title="הציעו נקודת התחלה (70/20/10 + נרמול עמדה)">הציעו נקודת התחלה (70/20/10 + נרמול עמדה)</button>
+      <button id="resetExercise" class="secondary" type="button" disabled aria-controls="exerciseSummary exerciseChecks" aria-label="משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)" title="משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)">איפוס תרגיל לברירת מחדל (40/30/30)</button>
     </div>
-    <p id="exerciseSummary" class="status" role="status" aria-live="polite"></p>
-    <ul id="exerciseChecks" class="checks"></ul>
+    <p id="exerciseSummary" class="status" role="status" aria-live="polite" tabindex="-1"></p>
+    <ul id="exerciseChecks" class="checks" aria-label="בדיקות התרגיל"></ul>
   </section>
 
   <section class="card" id="ranking">
@@ -385,7 +386,6 @@
   const compareSelect = document.getElementById('compareSelect');
   let store = null;
   let view = null;
-  let writingHash = false;
   let lessonIndex = 0;
   let glossaryFilter = 'all';
   const courseAnswers = {
@@ -470,11 +470,19 @@
     return '<span class="' + cls + '">' + sign + escapeHtml(value) + '</span>';
   }
 
+  // The address follows the metric in place. Assigning location.hash added a step to the browser's
+  // history for every move of a slider, so Back walked through old weights and did not leave the lab.
+  // Written once the slider rests: browsers limit how often a page may change its address.
+  let metricHash = '';
+  let hashTimer = 0;
+  function writeHash() {
+    clearTimeout(hashTimer);
+    if (location.hash !== metricHash) history.replaceState(null, '', metricHash);
+  }
   function persistHash(spec) {
-    writingHash = true;
-    const next = ScoutAIDemo.serializeMetricHash(spec);
-    if (location.hash.replace(/^#/, '') !== next) location.hash = next;
-    writingHash = false;
+    metricHash = '#' + ScoutAIDemo.serializeMetricHash(spec);
+    clearTimeout(hashTimer);
+    hashTimer = setTimeout(writeHash, 150);
   }
 
   function renderTable(current) {
@@ -600,6 +608,18 @@
     lessonRoot.innerHTML = '<article class="lesson-step"><h3>' + escapeHtml(step.title) + '</h3><p>' + escapeHtml(step.body) + '</p>' + extra + '</article>';
   }
 
+  function setExerciseButton(btn, disabled, text, otherBtn) {
+    if (!btn) return;
+    const hadFocus = document.activeElement === btn;
+    btn.disabled = disabled;
+    btn.setAttribute('title', text);
+    btn.setAttribute('aria-label', text);
+    if (hadFocus && disabled) {
+      if (otherBtn && !otherBtn.disabled) otherBtn.focus();
+      else document.getElementById('exerciseSummary').focus();
+    }
+  }
+
   function renderExercise(current) {
     const exercise = current.exercise;
     const applyHint = document.getElementById('applyHint');
@@ -608,27 +628,21 @@
       document.getElementById('exercisePrompt').textContent = 'טוען תרגיל מודרך לבחינת בלמים…';
       document.getElementById('exerciseSummary').textContent = 'אין נתוני תרגיל זמינים עבור השכבה הנוכחית.';
       document.getElementById('exerciseChecks').innerHTML = '';
-      if (applyHint) applyHint.disabled = true;
-      if (resetExercise) resetExercise.disabled = true;
+      setExerciseButton(applyHint, true, 'אין נתוני תרגיל זמינים עבור השכבה הנוכחית', resetExercise);
+      setExerciseButton(resetExercise, true, 'אין נתוני תרגיל זמינים עבור השכבה הנוכחית', applyHint);
       return;
     }
     const spec = current.spec;
     const hintApplied = spec && Number(spec.grit) === 70 && Number(spec.involvement) === 20 &&
       Number(spec.clutch) === 10 && Boolean(spec.normalizePosition);
-    if (applyHint) {
-      applyHint.disabled = hintApplied;
-      applyHint.setAttribute('title', hintApplied
-        ? 'נקודת ההתחלה של התרגיל (70/20/10 + נרמול עמדה) כבר מיושמת'
-        : 'הציעו נקודת התחלה (70/20/10 + נרמול עמדה)');
-    }
-    if (resetExercise) {
-      const isDefault = spec && Number(spec.grit) === 40 && Number(spec.involvement) === 30 &&
-        Number(spec.clutch) === 30 && !spec.normalizePosition;
-      resetExercise.disabled = isDefault;
-      resetExercise.setAttribute('title', isDefault
-        ? 'משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)'
-        : 'אפסו את משקלות המדד לברירת המחדל של המעבדה (40/30/30)');
-    }
+    setExerciseButton(applyHint, hintApplied, hintApplied
+      ? 'נקודת ההתחלה של התרגיל (70/20/10 + נרמול עמדה) כבר מיושמת'
+      : 'הציעו נקודת התחלה (70/20/10 + נרמול עמדה)', resetExercise);
+    const isDefault = spec && Number(spec.grit) === 40 && Number(spec.involvement) === 30 &&
+      Number(spec.clutch) === 30 && !spec.normalizePosition;
+    setExerciseButton(resetExercise, isDefault, isDefault
+      ? 'משקלות המדד כבר בברירת המחדל (40/30/30, ללא נרמול עמדה)'
+      : 'אפסו את משקלות המדד לברירת המחדל של המעבדה (40/30/30)', applyHint);
     document.getElementById('exercisePrompt').textContent = exercise.prompt;
     document.getElementById('exerciseSummary').textContent = (exercise.passed ? 'עברתם. ' : 'עדיין לא. ') + exercise.summary;
     document.getElementById('exerciseChecks').innerHTML = exercise.checks.map(function (item) {
@@ -1683,12 +1697,25 @@
       }
     }
   });
+  // From the pitch, the link back is a step back, so the weights chosen there are still set.
+  document.querySelector('.home-bar .back').addEventListener('click', (event) => {
+    const home = new URL('./', location.href).href;
+    const from = document.referrer.split('#')[0];
+    if (history.length < 2 || (from !== home && from !== home + 'index.html')) return;
+    event.preventDefault();
+    history.back();
+  });
   window.addEventListener('hashchange', function () {
-    if (writingHash) return;
+    // A link to a section of this page carries no metric: keep the one on the screen, and its address.
+    if (location.hash.indexOf('=') === -1) {
+      writeHash();
+      return;
+    }
     writeSpecToControls(ScoutAIDemo.parseMetricHash(location.hash));
     recompute();
   });
   document.getElementById('copyHash').addEventListener('click', function () {
+    writeHash();
     const text = location.href;
     const done = function () { hashStatus.textContent = 'הקישור למדד הועתק (hash מקומי, בלי שרת).'; };
     if (navigator.clipboard && navigator.clipboard.writeText) {

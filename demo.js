@@ -1508,7 +1508,6 @@
 
   function glossaryForPlayer(player) {
     const counts = player && player.counts || {};
-    const raw = player && player.components && player.components.raw || {};
     return EVENT_GLOSSARY.map(function (item) {
       let selectedTotal = null;
       if (item.field === 'totalMinutesProxy') selectedTotal = player ? player.minutes : null;
@@ -1516,7 +1515,12 @@
       return Object.assign({}, item, {
         selectedName: player ? player.name : null,
         selectedTotal: selectedTotal,
-        selectedPer90: item.recipeKey && raw[item.recipeKey] != null ? raw[item.recipeKey] : null
+        // The term's own per-90 (its per90Field, the same source the event
+        // explorer shows as "in file"). The score recipeKey must NOT be used
+        // here: paired terms share one combined recipe value (e.g. Tackle and
+        // Interception both feed tacklesInt90), so an Interception count of 0
+        // was displayed next to the combined tackles+interceptions rate.
+        selectedPer90: item.per90Field ? filePer90(player, item.per90Field) : null
       });
     });
   }

@@ -49,7 +49,7 @@
     shotsOnTarget90: 'בעיטות למסגרת'
   };
 
-  let weights = Object.assign({}, H.DEFAULT_WEIGHTS);
+  let weights = Object.assign({}, keptWeights(history.state) || H.DEFAULT_WEIGHTS);
   let players = [];
   let rows = [];
   let onPitch = [];
@@ -363,6 +363,17 @@
 
   /* ---------- state and screens ---------- */
 
+  // The chosen weights wait in this browser history step, so Back from the lab shows the same line-up.
+  function keptWeights(state) {
+    const kept = state && state.weights;
+    const valid = kept && H.KEYS.every((key) => Number.isFinite(kept[key]) && kept[key] >= 0 && kept[key] <= 100);
+    return valid ? kept : null;
+  }
+
+  function keepWeights(event) {
+    if (event.target.closest('a[href]')) history.replaceState({ weights }, '');
+  }
+
   function update() {
     rows = H.rank(E, players, weights);
     const share = H.percents(weights);
@@ -479,6 +490,7 @@
   update();
   route();
   window.addEventListener('hashchange', route);
+  document.addEventListener('click', keepWeights);
 
   E.loadLabSources(window.fetch.bind(window))
     .then((lab) => {
